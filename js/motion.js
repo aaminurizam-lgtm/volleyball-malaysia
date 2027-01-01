@@ -105,6 +105,9 @@ function pose(o,t,st){
     // a referee: the whistle, and what went wrong
     if(o.sign==='blow'){st.atR='specs';return go([7,s-38,-27],[16,s+16,4],undefined,[0,-.9,.8])}
     if(o.sign==='net')return o.side?go([30,s-24,-30],hang(1),[-.2,-1,-.4]):go(hang(-1),[30,s-24,30],undefined,[-.2,-1,.4]);
+    if(o.sign==='touchnet')return o.side?go([30,s-24,-30],hang(1),[-.2,-1,-.4]):go(hang(-1),[30,s-24,30],undefined,[-.2,-1,.4]);
+    if(o.sign==='under'||o.sign==='foot')return go([6,s-40,-25],[35,s-34,30],[-.4,-1,-.9],[-.1,-.7,.9]);
+    if(o.sign==='tv'){const u=(t*.75)%1,a=u<.25?u*4:u<.5?1:u<.75?3-u*4:0,b=u<.25?0:u<.5?u*4-1:u<.75?1:4-u*4;return go([23,s+22-b*26,-6-a*15],[23,s+22-b*26,6+a*15],[-.1,-1,-.7],[-.1,-1,.7])} // a screen, drawn in the air
     if(o.sign==='late')return go([18,s+24,-20],[18,s+24,20],[.2,-1,-.7],[.2,-1,.7]);
     if(o.sign==='three')return go(hang(-1),[22,s+26,15],undefined,[.2,-1,.6]);
     if(o.sign==='warn'){st.fist=true;return go([-7,s-46,-14],[14,s+34,17],[-.1,-.9,-.7],[.1,-.9,.9])}

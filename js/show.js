@@ -6,21 +6,24 @@ let verdict=null,subAt=-9,goAt=-9,extra=null; // verdict: the last call, {side, 
 function signal(){ // what the umpire's arms are saying right now: [sign, side]
   if(M.mode!=='play'||Replay.on||Parade.on)return null;
   if(M.phase==='timeout')return M.t<.4?['blow',0]:M.t<4?['time',0]:null;
-  if(M.phase==='point'&&verdict){if(M.t<.45)return['blow',0];if(M.t<1.25)return['point',verdict.side];if(M.done&&M.t>2.3)return['end',0];return M.t<2.6?[verdict.fault,verdict.fault==='net'?1-verdict.side:verdict.side]:null} // whistle, whose point, then why
+  if(M.ask>0)return M.ask>.95?['blow',0]:['tv',0];
+  if(M.phase==='point'&&verdict){if(M.t<.45)return['blow',0];if(M.t<1.25)return['point',verdict.side];if(M.done&&M.t>2.3)return['end',0];return M.t<2.6?[verdict.fault,/net$/.test(verdict.fault)?1-verdict.side:verdict.side]:null} // whistle, whose point, then why
   if(M.phase==='serve'){if(extra&&clock-extra.at<2.4)return[clock-extra.at<.4?'blow':extra.sign,extra.side];if(clock-subAt<1.5)return['sub',0];if(M.ready&&!M.toss&&clock-goAt<1.5)return[clock-goAt<.45?'blow':'go',M.server]}return null;
 }
+const NAMED={touchnet:'Net touch',under:'Under the net',foot:'Foot on the line'};
 const PICTO={ // arms of the little umpire on the card, drawn from the front
   point:s=>s?'M30 25H56':'M30 25H4',in:()=>'M30 25L14 46M30 25L44 40',out:()=>'M30 25L17 30V8M30 25L43 30V8',touch:()=>'M30 25L42 32V12M30 25L16 24L30 10H46',time:()=>'M30 25L42 32V14M30 25L20 20L32 12H52',sub:()=>'M30 25L16 34H36M30 25L44 30H24',end:()=>'M30 25L16 36L38 26M30 25L44 36L22 26',
-  net:s=>s?'M30 25L44 31H55M55 14V52':'M30 25L16 31H5M5 14V52',late:()=>'M30 25L17 30V13M11 11V5M17 11V4M23 11V5M30 25L43 30V13M37 11V5M43 11V4M49 11V5',three:()=>'M30 25L44 30V14M39 12V5M44 12V3M49 12V5',warn:()=>'M30 25L16 32L36 20M36 6H48V22H36Z',lib:()=>'M8 27H50M42 20L50 27L42 34M52 43H10M18 36L10 43L18 50'};
+  net:s=>s?'M30 25L44 31H55M55 14V52':'M30 25L16 31H5M5 14V52',touchnet:s=>PICTO.net(s),under:()=>'M30 25L44 48M4 56H56M30 25L20 36L26 46',foot:()=>'M30 25L44 48M4 56H56M30 25L20 36L26 46',tv:()=>'M12 6H48V30H12ZM30 25L18 30M30 25L42 30',late:()=>'M30 25L17 30V13M11 11V5M17 11V4M23 11V5M30 25L43 30V13M37 11V5M43 11V4M49 11V5',three:()=>'M30 25L44 30V14M39 12V5M44 12V3M49 12V5',warn:()=>'M30 25L16 32L36 20M36 6H48V22H36Z',lib:()=>'M8 27H50M42 20L50 27L42 34M52 43H10M18 36L10 43L18 50'};
 let cardT=0;
 const lineMark=m=>{const y=m>0?17-Math.min(15,m)*.72:17+Math.min(18,-m)*.9;return`<svg viewBox="0 0 60 60" aria-hidden="true" class="line"><rect width="60" height="60" rx="5" fill="#2c7a5c" stroke="none"/><rect y="24" width="60" height="36" rx="3" fill="#d79a5b" stroke="none"/><rect y="24" width="60" height="8" fill="#fff" stroke="none"/><ellipse cx="30" cy="${y.toFixed(1)}" rx="9" ry="7" fill="#23272f" stroke="${m>0?'#ff6a4d':'#ffe35c'}" stroke-width="2.5"/></svg>`}; // the mark of the ball at the line, seen from above. m: centimetres out
 function card(sign,side,title,text='',secs=2.2,art=''){
   cardT=secs;$('umpire').innerHTML=(art||`<svg viewBox="0 0 60 60" aria-hidden="true">${sign==='lib'?'':'<circle cx="30" cy="12" r="6"/><path d="M30 20V42L23 58M30 42L37 58"/>'}<path class="arms" d="${PICTO[sign](side)}"/></svg>`)+'<b></b><span></span>';const e=$('umpire');e.children[1].textContent=title;e.children[2].textContent=text;e.className='';e.hidden=false;
 }
 function rule(d){ // after every point: what the umpire saw
-  const fault=d.what==='late'?'late':d.what==='out'?'out':d.out||d.what==='tool'?'touch':PICTO[d.how]?d.how:'in';verdict={side:d.side,fault};const t=d.side?FOE:KIT,lost=d.side?KIT:FOE;
-  const cm=Math.round((Math.max(Math.abs(ball.x)-HALF,Math.abs(ball.z)-ZH)-R*.6)/.84),near1=(fault==='in'||fault==='out')&&ball.y<40&&cm>-16&&cm<16&&!(d.serve&&d.what==='error'&&fault==='in'),by=Math.max(1,Math.abs(cm)); // a ball close to the line is measured
-  card(fault,fault==='net'?1-d.side:d.side,near1?fault==='out'?`Out by ${by} cm`:`In by ${by} cm`:{in:'Ball in',out:d.serve?'Serve out':'Ball out',touch:'Touched, then out',net:d.serve?'Serve in the net':'Into the net',three:'Three touches, not over',late:'Too slow to serve'}[fault],M.lives!=null&&d.side?'You lose a life':M.done?`${t.name} win`:`Point ${t.name}`,2.4,near1?lineMark(fault==='out'?by:-by):'');$('umpire').className='rule';
+  const fault=d.what==='fault'?d.how:d.what==='late'?'late':d.what==='out'?'out':d.out||d.what==='tool'?'touch':PICTO[d.how]?d.how:'in';verdict={side:d.side,fault};const t=d.side?FOE:KIT,lost=d.side?KIT:FOE;
+  const cm=Math.round(M.land?M.land.cm:99),D=M.doubt,near1=!D&&(fault==='in'||fault==='out')&&cm>-16&&cm<16&&!(d.serve&&d.what==='error'&&fault==='in'),by=Math.max(1,Math.abs(cm)); // a ball close to the line is measured
+  const who=fault in NAMED&&d.bad?`Number ${FOLK[looks(d.bad)].num}. `:'',mayAsk=D&&D.side===0&&T[0].checks>0&&Math.abs(D.cm)<16?'Very close. ':'';
+  card(fault,/net$/.test(fault)?1-d.side:d.side,near1?fault==='out'?`Out by ${by} cm`:`In by ${by} cm`:{in:'Ball in',out:d.serve?'Serve out':'Ball out',touch:'Touched, then out',net:d.serve?'Serve in the net':'Into the net',three:'Three touches, not over',late:'Too slow to serve',...NAMED}[fault],who+mayAsk+(M.lives!=null&&d.side?'You lose a life':M.done?`${t.name} win`:`Point ${t.name}`),2.4+(M.doubt&&D.side===0?1.4:0),near1?lineMark(fault==='out'?by:-by):'');$('umpire').className='rule';
 }
 
 /* ---------- Coaches, reserves and players walking off ---------- */
@@ -35,6 +38,7 @@ function feel(side){
   const t=T[side],d=M.score[side]-M.score[1-side],n=M.score[0]+M.score[1]+side,late=M.lives==null&&Math.max(...M.score)>=M.len-2,open=Math.sin(clock*9+side)>-.1;
   if(M.mode!=='play'||Replay.on||Parade.on)return['','calm'];
   if(M.phase==='timeout'){const k=Math.floor((clock+side)/1.9)%3,a=['talk','show','talk'][k];return d<-1?[a,open?'shout':'firm']:d<3?[k===2?'clap':a,k===2?'grin':open?'shout':'calm']:[k===2?'clap':a,open?'joy':'smile']}
+  if(M.ask>0&&M.doubt)return M.doubt.side===side?['tv','shout']:['','firm'];if(M.phase==='point'&&M.doubt&&M.doubt.side===side&&T[side].checks>0&&M.doubt.flag!==M.doubt.call&&M.t>.5)return['tv',open?'shout':'grit']; // the flag says something else
   if(M.phase==='point'&&M.t>.3){const big=M.done||M.rally>8||M.run.n>2||late,f=verdict?.fault;
     if(M.won===side)return big?M.t<1.5?['up','roar']:['fist','beam']:[['fist','grin'],['clap','smile'],['fist','joy']][n%3];
     if(M.done)return M.t<2?['head','sad']:['clap','calm'];if(f==='out'&&M.t<1.7)return['why','shout'];if(big)return['head',M.t<1.2?'wow':'sad'];
@@ -43,7 +47,7 @@ function feel(side){
   if(M.phase==='rally'){if(M.rally>10&&M.rally%5<2)return['head','wow'];if(M.touches[1-side]===2)return['lean','grit'];if(M.last===side&&M.touches[side]===2)return['lean','firm'];return['',late?'grit':'firm']}
   return['','calm'];
 }
-const coachCam=()=>M.more>0&&M.phase==='point'&&M.mode==='play'&&M.t>PAUSE-.1&&cfg.view!==1&&screen==='play'&&!Replay.on&&!Best.on, onCoach=()=>(M.score[0]+M.score[1])%2?1-M.won:M.won;
+const coachCam=()=>M.more>0&&M.phase==='point'&&M.mode==='play'&&M.t>PAUSE+(M.hold||0)-.1&&cfg.view!==1&&screen==='play'&&!Replay.on&&!Best.on, onCoach=()=>(M.score[0]+M.score[1])%2?1-M.won:M.won;
 function coachCamera(){ // a look at one of the coaches, before the next serve
   const s=onCoach(),tall=W<H,x=coachAt[s].x??(s?300:-300),u=calm.matches?0:M.t-PAUSE;camera.clearViewOffset();camera.fov=tall?46:32;camera.updateProjectionMatrix();eye.set(x+34-u*9,tall?150:140,548-(tall?205:205));camera.position.copy(eye);camera.lookAt(look.set(x,tall?146:128,548));yaw=-Math.PI/2;steer=yaw;snap=true;
 }
@@ -65,7 +69,7 @@ function officials(dt){
   const tv=cfg.view===2&&!coachCam()&&M.phase!=='timeout'&&!Replay.on;
   // the second referee stands behind the net post on the side of the receivers, and crosses over after the point
   if(!tv){const w=walk(ref2At,M.phase==='point'&&verdict?(verdict.side?-74:74):M.server?-74:74,ZH+104,150,dt),go2=w.to!=null;if(shown(w.x,90,w.z))drawPerson({...officer,x:w.x,y:0,z:w.z,face:turnTo(w,w.to??-Math.PI/2,dt),look:'ref2',size:.98,id:'ref2',t:clock,dt,seed:8,calm:go2?0:1,sign:go2||/^(go|blow)$/.test(sign)?'':sign,side:1-side,u,moving:go2,v:w.v,vf:1,vs:0,...(go2?{}:seen(w.x,0,w.z,-Math.PI/2))})}
-  const call=M.phase==='point'&&M.t>.08&&M.t<2.1&&verdict&&!Replay.on?{in:'flag',out:'flagup',touch:'flagtop'}[verdict.fault]||'flagrest':'flagrest';
+  const call=M.phase==='point'&&M.t>.08&&M.t<2.1&&verdict&&!Replay.on?(M.doubt?M.doubt.flag?'flagup':'flag':{in:'flag',out:'flagup',touch:'flagtop'}[verdict.fault])||'flagrest':'flagrest';
   [[-HALF-112,-ZH-78,.55,'line1'],[HALF+112,ZH+78,Math.PI+.55,'line2']].forEach(([x,z,face,look],i)=>{if(tv&&i||!shown(x,90,z))return;const o={...officer,x,y:0,z,face,look,size:1,id:look,t:clock,dt,seed:i*4+2,calm:1,sign:call,u:M.t-.08,...seen(x,0,z,face)};drawPerson(o);flagAt(i,HU.who[look],o)});
 }
 const ref2At={};

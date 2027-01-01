@@ -131,9 +131,9 @@ const Net={peer:null,conn:null,host:false,code:'',state:'idle',note1:'',wait:fal
   },
   trace(){path0=tick;path=[];const b={...ball};for(let i=0;i<600;i++){path.push([b.x,b.y,b.z,b.vy]);if(b.y<R&&b.vy<0)break;stepBall(b,DT)}},
   event(e){ // tell this phone's screen and speakers what happened, seen from this side
-    if(!e||typeof e!=='object')return;const n=this.num,w=this.word,k=w(e.k);if(!/^(ready|toss|serve|dig|set|hit|jump|land|floor|point|swing|spike|tip|block|net|full|armed|super|counter|riposte|sub|next|go|delay|libero)$/.test(k))return;const d={};
+    if(!e||typeof e!=='object')return;const n=this.num,w=this.word,k=w(e.k);if(!/^(ready|toss|serve|dig|set|hit|jump|land|floor|point|swing|spike|tip|block|net|full|armed|super|counter|riposte|sub|next|go|delay|libero|careful)$/.test(k))return;const d={};
     for(const f of ['p','to','by'])if(f in e)d[f]=this.man(e[f]);for(const f of ['hard','quick','back','jump','stuff','wipe'])if(f in e)d[f]=!!e[f];for(const f of ['q','n','c','v','y'])if(f in e)d[f]=n(e[f]);for(const f of ['what','shot','kind','how'])if(f in e)d[f]=w(e[f]);if('side' in e)d.side=e.side?0:1;if('z' in e)d.z=-n(e.z);if('x' in e)d.x=-n(e.x);if('dir' in e)d.dir=-n(e.dir,-1,1);
-    if(/^(toss|serve|dig|set|jump|land|swing|spike|tip|block|super|riposte|sub|libero)$/.test(k)&&!d.p)return;if(k==='super'&&!/^(spike|serve|set|block|save)$/.test(d.kind))return;
+    if(/^(toss|serve|dig|set|jump|land|swing|spike|tip|block|super|riposte|sub|libero|careful)$/.test(k)&&!d.p)return;if(k==='super'&&!/^(spike|serve|set|block|save)$/.test(d.kind))return;
     if(k==='point'){d.out=!!e.out;d.yours=!!d.by&&d.by===me&&d.side===0;d.combo=null}if(k==='sub'||k==='libero'){const S=SLOTS[d.p.side];d.out=S[n(e.out,0,10)|0];d.in=S[n(e.in,0,10)|0];M.leave.push({look:d.out,side:d.p.side,x:d.x??d.p.x,z:d.z??d.p.z,t:0});d.p.mark=null}
     const b=Array.isArray(e.b)?e.b.map(v=>n(v)):null,keep={...ball},p=d.p,y0=p?[p.y,p.vy]:0;if(b)Object.assign(ball,{x:-b[0],y:b[1],z:-b[2],vx:-b[3],vy:b[4],vz:-b[5],hot:b[6]});if(p&&Array.isArray(e.a)){p.y=n(e.a[0]);p.vy=n(e.a[1])}
     try{emit(k,d)}finally{Object.assign(ball,keep);if(y0)[p.y,p.vy]=y0}},

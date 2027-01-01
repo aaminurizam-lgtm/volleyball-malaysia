@@ -219,3 +219,13 @@ body[data-net] :is(#plays,#swap,#swap2),body[data-net="2"] #paused [data-go="pla
 
 /* While the camera is on a coach the face stays clear */
 .coachcut #plays,.coachcut #call,.coachcut #note,.coachcut #cue{visibility:hidden}
+
+/* Asking for the video after a close call */
+#bask{position:absolute;left:50%;bottom:calc(26px + var(--b));transform:translateX(-50%);display:grid;justify-items:center;gap:2px;min-height:56px;padding:8px 22px 11px;border:0;border-radius:8px;background:var(--lemon);color:#14161d;font-weight:900;overflow:hidden;pointer-events:auto}
+#bask[hidden]{display:none}#bask b{font-size:19px;line-height:1.1}#bask small{font-size:14px;line-height:1.1;color:#14161d}
+#bask::after{content:'';position:absolute;left:0;bottom:0;height:5px;width:100%;background:#14161d;transform-origin:0 50%;transform:scaleX(var(--left,1))}
+#rsay{position:absolute;left:0;right:0;top:calc(14% + env(safe-area-inset-top,0px));text-align:center;font:700 clamp(64px,15vw,150px)/.9 var(--disp);text-transform:uppercase;color:#fff;-webkit-text-stroke:10px #0d0b12;paint-order:stroke fill;pointer-events:none}#rsay:empty{display:none}
+#rsay.in{color:#ffe35c}#rsay.out{color:#ff7a5c}#rsay.in,#rsay.out{animation:rsay .28s cubic-bezier(.2,1.4,.4,1)}@keyframes rsay{0%{transform:scale(1.7);opacity:0}100%{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){#rsay{animation:none!important}}
+@media(max-height:480px){#bask{bottom:10px}}@media(orientation:portrait) and (max-width:759px){#bask{bottom:calc(96px + var(--b))}}
+@media(max-height:480px){#rsay{left:9%;right:auto;top:36%;text-align:left;font-size:84px}}

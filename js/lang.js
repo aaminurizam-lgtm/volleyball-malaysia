@@ -412,6 +412,55 @@ Into the net|Kena jaring
 Three touches, not over|Tiga sentuhan, tidak melepasi jaring
 Too slow to serve|Terlalu lambat servis
 Delay warning|Amaran lengah masa
+In by {a} cm.|Masuk {a} cm.
+Out by {a} cm.|Keluar {a} cm.
+Close calls|Bola dekat garisan
+The referee can be wrong when the ball lands close to the line.|Pengadil boleh tersilap apabila bola jatuh dekat garisan.
+Look at the line judge's flag: down is in, up is out.|Lihat bendera penjaga garisan: ke bawah bermaksud masuk, ke atas bermaksud keluar.
+Press Check the video before the next serve.|Tekan Semak video sebelum servis seterusnya.
+You may be wrong two times in a match.|Anda boleh tersilap dua kali dalam satu perlawanan.
+Faults|Kesalahan
+Pushing into the net while you jump, diving under it, or a full bar on a jump serve gives the point away.|Menolak jaring semasa melompat, terjun di bawahnya, atau bar penuh semasa servis lompat akan menghadiahkan mata kepada lawan.
+You get a warning first for the net.|Untuk jaring, anda diberi amaran dahulu.
+Check the video|Semak video
+{a} left|Tinggal {a}
+{a} left, press R|Tinggal {a}, tekan R
+Video check|Semakan video
+{a} ask for the video|{a} minta semakan video
+The call: ball out|Keputusan: bola keluar
+The call: ball in|Keputusan: bola masuk
+The call is changed|Keputusan diubah
+The call stands|Keputusan kekal
+Call changed|Keputusan diubah
+Their point after all|Mata untuk mereka
+You were right!|Anda betul!
+The point is yours|Mata untuk anda
+{a} video checks left|Tinggal {a} semakan video
+{a} video check left|Tinggal {a} semakan video
+No video checks left|Tiada lagi semakan video
+Very close.|Sangat dekat.
+Out|Keluar
+In|Masuk
+Net touch|Sentuh jaring
+Under the net|Lintas bawah jaring
+Foot on the line|Kaki pijak garisan
+Number {a}.|Nombor {a}.
+You touched the net|Anda menyentuh jaring
+Too far under the net|Terlalu jauh di bawah jaring
+A full bar takes you over the line|Bar penuh membawa anda melepasi garisan
+Careful!|Hati-hati!
+Diving under the net is a fault|Terjun di bawah jaring satu kesalahan
+Touching the net is a fault|Menyentuh jaring satu kesalahan
+They know your game|Mereka baca permainan anda
+They wait for the tip.|Mereka menunggu bola tip.
+Hit it hard|Rejam kuat-kuat
+They close your left side.|Mereka tutup sebelah kiri anda.
+They close your right side.|Mereka tutup sebelah kanan anda.
+Hit right, or tip|Pukul ke kanan, atau tip
+Hit left, or tip|Pukul ke kiri, atau tip
+You always serve there.|Anda selalu servis ke situ.
+Aim at another place|Sasar tempat lain
+They were waiting on the other side|Mereka menunggu di sebelah lain
 Serve within 8 seconds.|Servis dalam masa 8 saat.
 Next time it costs the point|Lain kali hilang satu mata
 Libero in|Libero masuk

@@ -15,7 +15,7 @@ function spend(p,v){if(M.mode!=='play')return;const l=looks(p),f=p.t.fit;f[l]=Ma
 function recover(t,v){for(const l in t.fit)t.fit[l]=Math.min(1,t.fit[l]+v)}
 function freshTeams(){ // a short match starts at 10 all, so the players have already worked
   const late=M.score[0]>5&&M.lives==null;M.run={side:-1,n:0};M.attack=null;M.leave=[];M.seenAt=[0,0,0];M.calls={quick:.33,high:.33,back:.33,combo:.2};Combo.shown={};Power.clear();Combo.serves=0;M.mvp=null;
-  for(const t of T){t.book={};t.fit={};t.outs=2;t.subs=6;members(t.side).forEach((l,i)=>{t.fit[l]=late&&i<7?rnd(.58,.8):1});for(const p of t.men)p.sub=null}
+  for(const t of T){t.book={};t.fit={};t.outs=2;t.subs=6;t.checks=CHECKS;t.men.forEach(p=>p.warned=0);members(t.side).forEach((l,i)=>{t.fit[l]=late&&i<7?rnd(.58,.8):1});for(const p of t.men)p.sub=null}
 }
 function swapIn(p,look,quiet){ // look: who comes on
   const t=p.t,out=inPlace(p);if(hand(p)||look===out||t.subs<1||t.men.some(m=>m!==p&&inPlace(m)===look))return false;
@@ -42,7 +42,7 @@ function breakTime(){ // between two points
 }
 /* Who earned the point. The team that touched the ball last either scored with it or gave it away */
 function credit(side,why){
-  const by=M.by,k=M.kind,A=M.attack;if(why==='late')return{what:'late',bad:server(),serve:true};
+  const by=M.by,k=M.kind,A=M.attack;if(why==='touchnet'||why==='under'||why==='foot')return{what:'fault',bad:M.foul,serve:why==='foot'};if(why==='late')return{what:'late',bad:server(),serve:true};
   if(M.last===side)return k==='serve'?{what:'ace',by}:k==='block'?{what:'block',by}:{what:'kill',by,loose:k==='bump'};
   if(M.tool&&k==='block'&&M.tool.side===side)return{what:'tool',by:M.tool};
   if(A&&A.p.side===side&&(k==='block'||k==='bump'&&M.touches[1-side]<2))return{what:A.kind==='serve'?'ace':A.kind==='block'?'block':'kill',by:A.p,off:true};

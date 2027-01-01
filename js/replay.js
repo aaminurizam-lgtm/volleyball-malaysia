@@ -3,9 +3,9 @@
    After a big point the match waits, and the tape is played back slowly from the kind of place a TV camera would stand. */
 const ball2=(a,b,k)=>(b[k]-a[k])*60||0;
 const Replay={on:false,tape:[],hits:[],nets:[],since:9,next:null,clips:[],pend:null,reel:null,
-  clear(){this.tape=[];this.reel=null;this.pend=null;this.hits=[];this.nets=[];this.next=null;this.since=9;this.stop()},
+  clear(){this.D=null;this.tape=[];this.reel=null;this.pend=null;this.hits=[];this.nets=[];this.next=null;this.since=9;this.stop()},
   record(men){ // one picture on the tape for every picture on the screen
-    if(this.pend&&clock>this.pend.R0.end+.55)this.keep();if(M.mode!=='play'||cfg.replay===false||this.on||M.paused)return;const n=this.tape,last=n[n.length-1];if(last&&clock-last.t<.008)return;
+    if(this.pend&&clock>this.pend.R0.end+.55)this.keep();if(M.mode!=='play'||cfg.replay===false&&!doubts()||this.on||M.paused)return;const n=this.tape,last=n[n.length-1];if(last&&clock-last.t<.008)return;
     const q=ballMesh.quaternion;n.push({t:clock,x:ball.x,y:ball.y,z:ball.z,hot:ball.hot,w:[ball.wx,ball.wy,ball.wz,(!!M.super||!!M.attack?.combo)&&ball.hot],q:[q.x,q.y,q.z,q.w],men});while(n.length&&clock-n[0].t>6)n.shift();
   },
   note(k,d){ // remembers each touch, and decides after a point whether it is worth a second look
@@ -26,7 +26,7 @@ const Replay={on:false,tape:[],hits:[],nets:[],since:9,next:null,clips:[],pend:n
     let l=best?this.clips.filter(c=>c.R0.won===best.side&&(c.who===best.look||c.with.includes(best.look))).sort((a,b)=>(b.who===best.look)-(a.who===best.look)||b.rank-a.rank):this.clips.slice().sort((a,b)=>b.rank-a.rank);
     l=l.slice(0,3).sort((a,b)=>a.R0.end-b.R0.end);if(l.length<(best?1:2))return false;this.reel=l;this.many=l.length;if(!quiet)Voice.say(['reel'],3);this.roll();return true},
   roll(){const c=this.reel.shift();this.tape=c.tape;this.nets=c.nets;this.next={...c.R0,last:false};this.label=`${this.many-this.reel.length} of ${this.many}`;this.at2=c.score;this.play()},
-  due(){return this.next&&M.phase==='point'&&M.t>1.9&&screen==='play'&&!M.paused},
+  due(){return this.next&&M.phase==='point'&&!(M.ask>0)&&!M.doubt?.ai&&M.t>(M.hold?PAUSE+M.hold-.28:1.9)&&screen==='play'&&!M.paused},
   play(){
     const R0=this.next,h=R0.h;this.next=null;this.since=0;if(this.tape.length<20)return;
     const from=Math.max(this.tape[0].t+.05,h.t-(h.k==='serve'?.85:1.15)),to=Math.min(R0.end+.5,this.tape[this.tape.length-1].t),cams=h.k==='block'?['net']:h.k==='serve'?['far']:[(this.turn=!this.turn)?'side':'far'];
@@ -35,17 +35,23 @@ const Replay={on:false,tape:[],hits:[],nets:[],since:9,next:null,clips:[],pend:n
     const who=h.i>=0?this.tape[0].men[h.i]:null,name=who?FOLK[who.look].name:'',fast=(h.k==='spike'||h.k==='serve')&&h.v?`, ${h.v} km/h`:'';
     $('rwho').textContent=R0.last?'Match point':name?(h.k==='block'?'Block by '+name:name+fast):'';if(this.reel)$('rwho').textContent=`${this.label}${$('rwho').textContent?'. '+$('rwho').textContent:''}, ${this.at2.join(' to ')}`;$('rhead').textContent=this.reel?this.best?'Player of the match':'Highlights':'Replay';$('replay').className=this.reel?'full':'';if(!this.reel&&!R0.last&&Math.random()<.5)Voice.say([Voice.pick('re',2)]);$('replay').hidden=false;$('hud').hidden=true;this.wipe();hiss(.4,.1,1100,0,.1);
   },
+  check(side){ // the video check: the last moment before the floor, from beside the line, and then the mark the ball left
+    const D=M.doubt,P=this.tape;if(!D)return;if(this.on||P.length<12||P[0].t>D.at-.25||P[P.length-1].t<D.at){settle();return}
+    this.D=D;this.reel=null;this.still=0;this.said=false;this.shots=[{from:Math.max(P[0].t+.03,D.at-.95),to:D.at,cam:'line'}];this.h={k:'line',t:D.at,i:-1,x:D.x,y:R,z:D.z,side,v:0};this.info={won:side,end:D.at,power:false};
+    this.on=true;this.age=0;this.began=performance.now();this.cut(0);drop();$('rhead').textContent='Video check';$('rwho').textContent=`The call: ${D.call?'ball out':'ball in'}`;$('rsay').className='';$('rsay').textContent='';$('replay').className='check';$('replay').hidden=false;$('hud').hidden=true;this.wipe();hiss(.4,.1,1100,0,.1);
+  },
+  say(){const D=this.D,ok=D.truth!==D.call,cm=Math.max(1,Math.round(Math.abs(D.cm)));this.said=true;$('rsay').textContent=D.truth?'Out':'In';$('rsay').className=D.truth?'out':'in';$('rwho').textContent=`${D.truth?`Out by ${cm} cm`:`In by ${cm} cm`}. ${ok?'The call is changed':'The call stands'}`;tone(D.truth?190:520,90,.35,.3);const mine=ok===(D.side===0);mine?snd.cheer(.9):snd.groan(.8)},
   cut(n){Power.clear();this.n=n;const s=this.shots[n];this.t=s.from;this.fresh=true;for(let i=0;i<12;i++)motion.delete('tape'+i);this.netAt=s.from;this.thud=false;trail=[]},
   wipe(){const w=$('wipe');w.className='';void w.offsetWidth;w.style.setProperty('--c',(this.info.won?FOE:KIT).kit||'#ffe35c');w.className='go2'},
-  stop(){if(!this.on)return;if(this.reel&&this.reel.length){this.on=false;this.roll();return}const reel=this.reel;this.reel=null;this.on=false;this.at=null;$('replay').hidden=true;$('hud').hidden=screen!=='play';snap=true;Power.clear();lens(false);trail=[];cueWas='';if(reel&&screen==='play')this.best?Best.end():show('end')},
-  skip(all){if(this.on&&performance.now()-this.began>350){if(this.reel&&all)this.reel.length=0;this.wipe();this.stop()}},
+  stop(){if(!this.on)return;if(this.reel&&this.reel.length){this.on=false;this.roll();return}const reel=this.reel;this.reel=null;this.on=false;this.at=null;printMark.visible=false;$('rsay').textContent='';$('replay').hidden=true;$('hud').hidden=screen!=='play';snap=true;Power.clear();lens(false);trail=[];cueWas='';if(reel&&screen==='play')this.best?Best.end():show('end')},
+  skip(all){if(this.on&&this.D){if(performance.now()-this.began<350)return;if(!this.said){this.t=this.D.at;this.still=Math.max(this.still,.5)}else this.still=99;return}if(this.on&&performance.now()-this.began>350){if(this.reel&&all)this.reel.length=0;this.wipe();this.stop()}},
   speed(){ // slowest at the moment of the hit
-    if(this.shots[this.n].cam==='joy')return .8;const d=this.t-this.h.t;return lerp(.72,.24,step01(-.42,-.12,d))+(.5-.24)*step01(.14,.5,d)},
+    if(this.shots[this.n].cam==='joy')return .8;const d=this.t-this.h.t;if(this.D)return lerp(.6,.07,step01(-.5,-.05,d));return lerp(.72,.24,step01(-.42,-.12,d))+(.5-.24)*step01(.14,.5,d)},
   advance(real){ // moves the tape on and works out the picture between two recorded ones
-    this.age+=real;const s=this.shots[this.n],dt=this.fresh?0:real*this.speed();this.t+=dt;if(this.t>=s.to){if(this.n+1<this.shots.length)this.cut(this.n+1);else{this.wipe();this.stop();return this.on?this.advance(0):0}}
+    this.age+=real;const s=this.shots[this.n],L=this.D;let dt=this.fresh?0:real*this.speed();if(L&&this.t+dt>=L.at){dt=0;this.t=L.at;this.still+=real;if(this.still>.75&&!this.said)this.say();if(this.still>3.4){this.D=null;this.next=null;this.wipe();this.stop();const was=this.clips.length;settle();if(L.truth!==L.call){this.clips=this.clips.filter(c=>c.R0.end!==L.at);this.next=null;if(this.pend)this.pend.R0.end=L.at}return 0}}else this.t+=dt;if(!L&&this.t>=s.to){if(this.n+1<this.shots.length)this.cut(this.n+1);else{this.wipe();this.stop();return this.on?this.advance(0):0}}
     const P=this.tape;let i=this.i||0;if(i>=P.length-1||P[i].t>this.t)i=0;while(i<P.length-2&&P[i+1].t<=this.t)i++;this.i=i;const a=P[i],b=P[i+1],u=clamp((this.t-a.t)/(b.t-a.t||1),0,1);
-    this.at={x:lerp(a.x,b.x,u),y:lerp(a.y,b.y,u),z:lerp(a.z,b.z,u),hot:a.hot};ballMesh.position.set(this.at.x,this.at.y,this.at.z);ballMesh.quaternion.set(...a.q).slerp(_q.set(...b.q),u);
-    ballMesh.visible=ballShade.visible=true;ballShade.position.x=this.at.x;ballShade.position.z=this.at.z;const k=clamp(1-this.at.y/900,.45,1);ballShade.scale.set(k,k,k);landing.visible=aimHead.visible=aimMark.visible=spotMark.visible=headMark.visible=goalMark.visible=goalBeam.visible=false;trailPts.visible=a.hot>0;showSpin(a.w[0],a.w[1],a.w[2],true,a.w[3]);trail.unshift([this.at.x,this.at.y,this.at.z]);trail.length=Math.min(trail.length,14);
+    this.at={x:lerp(a.x,b.x,u),y:lerp(a.y,b.y,u),z:lerp(a.z,b.z,u),hot:a.hot};if(L){const k=step01(-.06,0,this.t-L.at);this.at.x=lerp(this.at.x,L.x,k);this.at.y=lerp(this.at.y,R*.86,k);this.at.z=lerp(this.at.z,L.z,k)}ballMesh.position.set(this.at.x,this.at.y,this.at.z);ballMesh.quaternion.set(...a.q).slerp(_q.set(...b.q),u);
+    ballMesh.visible=ballShade.visible=!(L&&this.still>.38);printMark.visible=!!L&&this.still>0;if(printMark.visible){printMark.position.x=L.x;printMark.position.z=L.z}ballShade.position.x=this.at.x;ballShade.position.z=this.at.z;const k=clamp(1-this.at.y/900,.45,1);ballShade.scale.set(k,k,k);landing.visible=aimHead.visible=aimMark.visible=spotMark.visible=headMark.visible=goalMark.visible=goalBeam.visible=false;trailPts.visible=a.hot>0&&!L;showSpin(a.w[0],a.w[1],a.w[2],true,a.w[3]);trail.unshift([this.at.x,this.at.y,this.at.z]);trail.length=Math.min(trail.length,14);
     for(const q of this.nets)if(q.t>this.netAt&&q.t<=this.t)pokeNet(q.d.v,q.d.y,q.d.z,q.d.dir);this.netAt=this.t;this.at.power=!!a.w[3]&&this.info.power;if(!this.thud&&this.n===0&&this.t>=this.h.t){this.thud=true;if(this.info.power)Power.launch(this.h.side,{x:this.h.x,y:this.h.y,z:this.h.z,vx:ball2(a,b,'x'),vy:ball2(a,b,'y'),vz:ball2(a,b,'z')},this.h.k);tone(120,42,.3,.35);hiss(.14,.14,500)}if(Power.live&&this.n===0&&this.t>=this.info.end)Power.land(this.at,this.at.y<60);
     this.men=a.men.map((m,j)=>this.between(m,b.men[j],u,'tape'+j));
     const o=this.reel&&this.best&&this.men.find(m=>m.look===this.best);if(o){spotMark.visible=true;spotMark.position.x=o.x;spotMark.position.z=o.z} // a ring under the player of the match
@@ -56,6 +62,9 @@ const Replay={on:false,tape:[],hits:[],nets:[],since:9,next:null,clips:[],pend:n
     for(const k of ['swing','bumpT','hitIn','toss','joy','split','t','tilt','ready','sq'])if(typeof a[k]==='number'&&typeof b[k]==='number'&&Math.abs(a[k]-b[k])<.08)o[k]=lerp(a[k],b[k],u);if(Math.abs(a.vy-b.vy)<90)o.vy=lerp(a.vy,b.vy,u);return o},
   people(dt){const warmUp=this.fresh?14:1;for(let n=0;n<warmUp;n++){if(n)beginPeople();for(const m of this.men)drawPerson({...m,dt:this.fresh?.016:Math.max(dt,1e-4)})}},
   camera(real){
+    if(this.D){ // low along the line first, then from above
+      const D=this.D,end=Math.abs(D.x)-HALF>Math.abs(D.z)-ZH,u=ease(clamp((this.still-.2)/.5,0,1)),far=W<H?1.5:1,x=end?Math.sign(D.x)*HALF:D.x,z=end?D.z:Math.sign(D.z)*ZH,sx=end?0:D.x>0?-1:1,sz=end?(D.z>0?-1:1):0,d=lerp(190,46,u)*far;
+      eye.set(x+sx*d+(end?Math.sign(D.x)*lerp(-26,0,u):0),lerp(62,118,u)*far,z+sz*d+(end?0:Math.sign(D.z)*lerp(-26,0,u)));camera.clearViewOffset();camera.fov=lerp(40,34,u);camera.updateProjectionMatrix();camera.position.copy(eye);camera.lookAt(_a.set(lerp(x,D.x,.5),lerp(20,2,u),lerp(z,D.z,.5)));this.fresh=false;return}
     const s=this.shots[this.n],b=this.at,h=this.h,e=h.side?1:-1,w=W/H,k=this.fresh?1:1-Math.exp(-real*5),p=s.cam==='joy'?this.men[this.hero]:this.men[h.i],slow=calm.matches?0:(this.t-s.from),hit=step01(-.05,.35,this.t-h.t);
     if(s.cam==='joy'){const g=p.x<0?-1:1,ex=g*Math.max(42,g*p.x-205),dz=Math.sqrt(Math.max(1e4,62500-(ex-p.x)*(ex-p.x)));eye.set(ex,128+slow*9,p.z+(p.z>60?-dz:dz)-slow*16);_a.set(p.x,122,p.z)}
     else{const by=Math.min(b.y,330),px=p?p.x:b.x,py=p?p.y+130:b.y,pz=p?p.z:b.z;
