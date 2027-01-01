@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Volleyball Malaysia</title>
+<meta name="description" content="A 3D anime-style six against six volleyball game with made-up Malaysian school teams. Play alone, or against a friend on two phones.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Knewave&family=Nunito:wght@700;900&display=swap">
+<link rel="stylesheet" href="game.css">
+</head>
+<body class="real">
+<canvas id="view" aria-label="The volleyball court, seen from your player"></canvas>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div id="touch"></div>
+
+<div id="hud" hidden>
+  <div id="score"><b id="us">You</b><i id="s0">0</i><i id="s1">0</i><b id="them">Them</b><em id="e0"><u></u></em><em id="e1"><u></u></em><small><span id="clock" aria-label="Match time"></span><span id="goal"></span></small></div>
+  <div id="side"><button id="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M7 4v16M17 4v16"/></svg></button><button id="bview"></button><button id="bmove"></button></div>
+  <div id="map" aria-hidden="true"></div>
+  <div id="plays"><button id="phit"><small></small><span></span></button><button id="pwall"><small></small><span></span></button><button id="bbench">Bench</button></div>
+  <svg id="ring" viewBox="-60 -60 120 120" aria-hidden="true"><circle r="22"/><circle id="shrink" r="50"/></svg>
+  <svg id="arrow" viewBox="-20 -20 40 40" aria-hidden="true"><path d="M-9-13L13 0-9 13-3 0z"/></svg>
+  <div id="thumb" class="thumb" aria-hidden="true"><i></i></div><div id="thumb2" class="thumb" aria-hidden="true"><i></i></div>
+  <div id="two" hidden></div>
+  <div id="strip" aria-hidden="true"><canvas width="1200" height="260"></canvas><div><b><i id="cutnum"></i><span id="cutname"></span></b><strong id="cuthead"></strong><small id="cutnote"></small></div></div>
+  <div id="brush" aria-hidden="true"><canvas></canvas><p><b id="bnum"></b><span id="bname"></span><small id="bmean"></small></p></div>
+  <div id="says"><div id="call" aria-live="polite"></div><div id="note"></div></div>
+  <div id="timing" aria-live="polite"><div><i></i></div><span></span></div>
+  <div id="tip" hidden></div>
+  <div id="meter"><i></i><b></b></div>
+  <button id="srv" aria-label="Change serve"><span id="srvname">Float serve</span><small>change</small></button>
+  <button id="duo" hidden><b data-own></b><span data-own></span><small></small></button>
+  <button id="soul" hidden><b data-own></b><span></span></button>
+  <div id="cue"></div>
+  <div id="umpire" aria-live="polite" hidden></div>
+</div>
+
+<div id="parade" hidden>
+  <p id="pteam"></p>
+  <div><b id="pnum2"></b><span id="pname2"></span><small id="pjob"></small></div>
+  <button id="pskip">Skip</button>
+</div>
+
+<div id="replay" hidden>
+  <p><b id="rhead">Replay</b><span id="rwho"></span></p>
+  <button id="skip">Skip</button>
+</div>
+<div id="mvp" hidden>
+  <div id="mbox"><h2>Player of the match</h2><canvas id="mbrush" aria-hidden="true"></canvas><p><b id="mnum"></b><i id="mname"></i><span id="mteam"></span><em id="myou">That's you!</em></p><dl id="mstats"></dl></div>
+  <button id="mskip">Skip</button>
+</div>
+<div id="wipe" aria-hidden="true"></div>
+
+<main id="screens">
+  <section id="title">
+    <h1 data-own><span>Volleyball</span> Malaysia</h1>
+    <p>Satu Pasukan, Satu Semangat</p>
+    <nav id="tiles"><button data-game="match" class="big"><b>Quick match</b><span>One match against any team</span></button><button data-game="cup"><b>National Cup</b><span>16 state schools</span></button><button data-game="career"><b>Career</b><span>School to Malaysia</span></button></nav>
+    <div class="row"><button data-go="modes">All games</button><button data-go="help">How to play</button></div>
+    <div class="row"><button id="myteam"></button><button id="myplayer"></button></div>
+    <div class="row"><button id="blang" data-own lang="ms"></button><button id="blight"></button><button id="bmute"></button><button id="bmusic"></button></div>
+    <p id="load">Opening the hall…</p>
+  </section>
+  <section id="modes" hidden>
+    <h2>Choose a game</h2>
+    <div id="games"></div>
+    <button data-go="title">Back</button>
+  </section>
+  <section id="team" hidden>
+    <h2 id="teamhead"></h2><p id="teamtext"></p>
+    <div id="teams"></div>
+    <button id="edit">Edit this squad</button>
+    <div class="row"><button id="teamback">Back</button><button class="go" id="teamgo"></button></div>
+  </section>
+  <section id="pick" hidden>
+    <h2 id="who"></h2><p id="whotext"></p><div id="picard" class="card"></div>
+    <div class="tabs" id="roles"></div>
+    <div class="opt"><span>Running</span><div class="tabs" data-set="auto"><button data-v="true">Automatic</button><button data-v="false">Manual</button></div></div>
+    <div class="opt"><span>View</span><div class="tabs" data-set="view"><button data-v="2">TV camera</button><button data-v="3">Behind</button><button data-v="1">Own eyes</button></div></div>
+    <div class="opt"><span>Camera</span><div class="tabs" data-set="wide"><button data-v="0">Close</button><button data-v="1">Wide</button><button data-v="2">Widest</button></div></div>
+    <div class="row"><button id="pickback">Back</button><button id="edit2">Edit</button><button class="go" id="pickgo">Choose this player</button></div>
+  </section>
+  <section id="squad" hidden>
+    <h2 id="sqhead"></h2>
+    <div id="sqlist"></div><div class="opt" id="sqsee"><span>Watch</span><div class="tabs"><button data-see="face">Face</button><button data-see="move" id="sqmove">Move</button><button data-see="turn">Turn around</button></div></div>
+    <div id="sqcard" class="card"></div>
+    <div class="fields"><label>Name<input id="pname" maxlength="12" autocomplete="off" spellcheck="false"></label><label class="num">Number<input id="pnum" type="number" inputmode="numeric" min="1" max="99"></label><span id="sqjob"></span></div>
+    <p id="psame">Another player has this number too.</p>
+    <div class="fields"><label>Hair<select id="pstyle"></select></label><label>Extra<select id="pextra"></select></label></div>
+    <div class="opt"><span>Hair colour</span><div class="dots" id="phair"></div></div>
+    <div class="opt"><span>Skin</span><div class="dots" id="pskin"></div></div>
+    <div class="row"><button id="sqreset">Reset squad</button><button class="go" id="sqdone">Done</button></div>
+  </section>
+  <section id="intro" hidden>
+    <h2 id="foe"></h2><p id="foetext"></p>
+    <div id="bracket"></div>
+    <div class="opt" data-only="match cup"><span>Rivals</span><div class="tabs" data-set="lvl"><button data-v="0">Easy</button><button data-v="1">Normal</button><button data-v="2">Hard</button></div></div>
+    <div class="opt" data-only="match duo cup"><span>Match</span><div class="tabs" data-set="dist"><button data-v='"short"'>From 10 all</button><button data-v='"15"'>To 15</button><button data-v='"25"'>To 25</button></div></div>
+    <div class="opt" data-only="match duo lives spikes serves"><span>Place</span><div class="tabs" data-set="place"><button data-v='"hall"'>School hall</button><button data-v='"out"'>Outdoors</button><button data-v='"arena"'>Arena</button></div></div>
+    <div class="opt"><span>Speed</span><div class="tabs" data-set="slow"><button data-v="true">Slow key moments</button><button data-v="false">Real speed</button></div></div>
+    <div class="tabs"><button id="toteam">Your team</button><button id="toplayer">Your player</button><button id="tofoe" data-only="match duo cup"></button></div>
+    <div class="row"><button data-go="modes">Back</button><button class="go" id="begin"></button></div>
+  </section>
+  <section id="career" hidden>
+    <h2 id="chead"></h2><p id="ctext"></p>
+    <div class="tabs" id="ctabs"><button data-ctab="season">Season</button><button data-ctab="skills">Skills</button><button data-ctab="gear">Gear</button><button data-ctab="more">Settings</button></div>
+    <div class="page" data-page="season">
+      <ol id="csteps"></ol>
+      <p id="ctrainw"></p><div id="ctrain"></div>
+      <table id="ctable"></table>
+      <div id="crival"></div>
+    </div>
+    <div class="page" data-page="skills"><p id="cpts"></p><div id="cskills"></div><div id="cmove"></div></div>
+    <div class="page" data-page="gear"><h3>Shoes</h3><div id="gshoe" class="gear"></div><h3>Arm sleeves</h3><div id="garm" class="gear"></div></div>
+    <div class="page" data-page="more">
+      <div class="row"><button id="cedit">Edit player</button><button id="crole" aria-label="Change position"></button></div>
+      <label class="opt"><span>School</span><select id="cnation"></select></label>
+      <div class="opt"><span>Rivals</span><div class="tabs" data-set="lvl"><button data-v="0">Easy</button><button data-v="1">Normal</button><button data-v="2">Hard</button></div></div>
+      <div class="opt"><span>Match</span><div class="tabs" data-set="dist"><button data-v='"short"'>From 10 all</button><button data-v='"15"'>To 15</button><button data-v='"25"'>To 25</button></div></div>
+      <button id="cstory">Watch your story again</button>
+      <button id="creset">Start over</button>
+    </div>
+    <div class="row stick"><button data-go="modes">Back</button><button class="go" id="cgo"></button></div>
+  </section>
+  <section id="story" hidden>
+    <p id="storytitle" data-own></p>
+    <div id="storybox" aria-live="polite"><b id="storywho" data-own></b><p id="storytext" data-own></p></div>
+    <div class="row"><button id="storyskip">Skip</button><button class="go" id="storynext">Next</button></div>
+  </section>
+  <section id="help" hidden>
+    <h2>How to play</h2>
+    <button class="go" id="learn">Start the guided lesson</button>
+    <div id="moves"></div>
+    <p>Keyboard: arrows or WASD run and aim, Space acts, the arrow toward your own end with Space rolls the ball over the block, E dives or tips, Q changes serve, 1 and 2 change your plays, B opens the bench, V changes view, P pauses. Tap or press Space to skip a replay.</p>
+    <p>Seen by the TV camera you play from left to right: drag right to hit deep, up or down for the far or near sideline, and left to roll or tip. Playing in the middle, drag toward either sideline in the air for a sharp angle past the block. In a career, train before each match, finish in the top two to move up, and keep ahead of your rival.</p>
+    <p>Good passes, blocks and points fill the orange bar under your score. When it is full, press the special button (F on a keyboard) and your next spike, serve, set, block or save becomes a special move. Near the net you block, at the back you save. When their special spike or serve is coming and your bar is at least half full, press Counter: your team stops it and strikes back with power. The other team can do it too.</p>
+    <p>Every player on the school teams has a move of their own, shown on their card. In a career you earn yours with your first win, choose its name, and make it stronger with skill points.</p>
+    <p>The commentator's voice was made with ElevenLabs (elevenlabs.io). Body and face shapes come from the free MakeHuman library (makehumancommunity.org).</p>
+    <button class="go" data-go="back">Done</button>
+  </section>
+  <section id="paused" hidden>
+    <h2>Paused</h2>
+    <button class="go" id="resume">Keep playing</button>
+    <div class="opt"><span>Camera</span><div class="tabs" data-set="wide"><button data-v="0">Close</button><button data-v="1">Wide</button><button data-v="2">Widest</button></div></div>
+    <div class="opt"><span>Replays</span><div class="tabs" data-set="replay"><button data-v="true">On</button><button data-v="false">Off</button></div></div>
+    <div class="opt"><span>Special moves</span><div class="tabs" data-set="soul"><button data-v="true">On</button><button data-v="false">Off</button></div></div>
+    <div class="opt"><span>Close-ups</span><div class="tabs" data-set="cuts"><button data-v="true">On</button><button data-v="false">Off</button></div></div>
+    <div class="opt"><span>Music</span><div class="tabs" data-set="music"><button data-v="1">On</button><button data-v="0.45">Quiet</button><button data-v="0">Off</button></div></div>
+    <div class="opt"><span>Comments</span><div class="tabs" data-set="talk"><button data-v='"voice"'>Voice</button><button data-v='"off"'>Off</button></div></div>
+    <div class="opt"><span>Timing hints</span><div class="tabs" data-set="hints"><button data-v="true">On</button><button data-v="false">Off</button></div></div>
+    <div class="row"><button data-go="play">Start again</button><button data-go="help">How to play</button></div>
+    <div class="row"><button id="swap">Change player</button><button id="bmute2"></button></div>
+    <div class="row"><button id="blang2" data-own></button><button id="blight2"></button></div>
+    <div class="row"><button data-go="title">Leave the match</button></div>
+    <p id="speed"></p>
+  </section>
+  <section id="bench" hidden>
+    <h2 id="bhead"></h2><p id="btext"></p>
+    <div id="blist"></div>
+    <div class="opt"><span>Attack</span><div class="tabs" data-set="hit"><button data-v='"free"'>Free</button><button data-v='"quick"'>Quick</button><button data-v='"high"'>High</button><button data-v='"back"'>Back row</button></div></div>
+    <div class="opt"><span>Block</span><div class="tabs" data-set="wall"><button data-v='"read"'>Follow</button><button data-v='"left"'>Left</button><button data-v='"mid"'>Middle</button><button data-v='"right"'>Right</button></div></div>
+    <p id="bseen"></p>
+    <div class="opt"><span>Coach</span><div class="tabs" data-set="coach"><button data-v="true">Swaps tired players</button><button data-v="false">Leaves it to you</button></div></div>
+    <div class="row"><button id="bout"></button><button class="go" id="bgo">Play on</button></div>
+  </section>
+  <section id="end" hidden>
+    <h2 id="won"></h2><p id="wontext"></p><dl id="stats"></dl>
+    <div id="best"></div>
+    <div class="tabs" id="stabs"><button data-k="both">Both teams</button><button data-k="ours">Your players</button><button data-k="theirs">Their players</button></div>
+    <div id="tables"></div>
+    <button class="go" id="next"></button>
+    <div class="row"><button id="swap2">Change player</button><button data-go="modes">Other games</button></div>
+  </section>
+</main>
+<script src="js/three.min.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/real.js"></script>
+<script src="js/mix.js"></script>
+<script src="js/world.js"></script>
+<script src="js/body-data.js"></script>
+<script src="js/human.js"></script>
+<script src="js/people.js"></script>
+<script src="js/motion.js"></script>
+<script src="js/crowd-data.js"></script>
+<script src="js/gfx.js"></script>
+<script src="js/place.js"></script>
+<script src="js/teams.js"></script>
+<script src="js/emblems.js"></script>
+<script src="js/kits.js"></script>
+<script src="js/states.js"></script>
+<script src="js/squads.js"></script>
+<script src="js/bench.js"></script>
+<script src="js/soul.js"></script>
+<script src="js/stars.js"></script>
+<script src="js/combo.js"></script>
+<script src="js/lang.js"></script>
+<script src="js/career.js"></script>
+<script src="js/story.js"></script>
+<script src="js/replay.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/music.js"></script>
+<script src="js/clips.js" async></script>
+<script src="js/clips-names.js" async></script>
+<script src="js/voice.js"></script>
+<script src="js/show.js"></script>
+<script src="js/card.js"></script>
+<script src="js/cutin.js"></script>
+<script src="js/spirits.js"></script>
+<script src="js/power.js"></script>
+<script src="js/mvp.js"></script>
+<script src="js/two.js"></script>
+<script src="js/peerjs.min.js"></script>
+<script src="js/main.js"></script>
+<script src="js/net.js"></script>
+</body>
+</html>
