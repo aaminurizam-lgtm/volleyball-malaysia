@@ -1,7 +1,7 @@
 'use strict';
 /* Up to eleven made-up players for every team, and the changes you make to them. Order: outside, outside, middle, middle, opposite, setter, libero, then a reserve outside, middle, opposite and setter. */
 const TONES=['#f0c8a8','#e4b28c','#d09a70','#b67d54','#93603f','#6e4531','#523427'], HUES={black:'#1e1817',dark:'#3a2821',brown:'#5e402b',light:'#8b6740',blond:'#c6a262',red:'#96492a',grey:'#8d8d90',blue:'#3d6fc4',pink:'#d9689a'};
-const STYLE_NAMES={messy:'Messy',crop:'Short crop',spike:'Short and spiky',buzz:'Buzz cut',swept:'Swept to the side',quiff:'Brushed up',curtain:'Middle part',curls:'Curls',choppy:'Short and choppy',neat:'Straight fringe',bob:'Bob',lob:'Shoulder length',long:'Long',slick:'Tied back',pony:'Ponytail',bun:'Bun',tudung:'Tudung'}, EXTRAS={'':'Nothing extra',glasses:'Sports glasses',headband:'Headband'};
+const STYLE_NAMES={messy:'Messy',crop:'Short crop',spike:'Short and spiky',buzz:'Buzz cut',swept:'Swept to the side',quiff:'Brushed up',curtain:'Middle part',curls:'Curls',choppy:'Short and choppy',neat:'Straight fringe',bob:'Bob',lob:'Shoulder length',long:'Long',slick:'Tied back',pony:'Ponytail',bun:'Bun',braid:'Long plait',twin:'Two plaits',half:'Half up',side:'Side ponytail',pixie:'Pixie cut',tudung:'Tudung'}, EXTRAS={'':'Nothing extra',glasses:'Sports glasses',headband:'Headband'};
 const SLOTS=[['maya','b','kai','a','leo','zoe','ivy','j','k','l','m'],['f','i','d','g','e','h','c','n','o','p','q']], JOBS=['Outside','Outside','Middle','Middle','Opposite','Setter','Libero','Reserve outside','Reserve middle','Reserve opposite','Reserve setter'];
 const POOL={ // surnames, skin tones (light to dark), hair colours
   ar:['Acosta Ferreyra Molina Romero Ledesma Bustos Peralta Quiroga Medina Sosa Villalba',[1,2,1,2,3],'dark brown black light'], br:['Moura Pires Teixeira Barros Nogueira Ramalho Prado Antunes Siqueira Fonseca Guedes',[1,2,3,4,5,3],'black dark brown'],
@@ -27,12 +27,22 @@ function squadOf(k){ // the team as it comes
   let s=[...k+'squad'].reduce((a,c)=>(a*31+c.charCodeAt(0))%2147483647,11);const r=()=>(s=s*16807%2147483647)/2147483647;for(let i=0;i<6;i++)r();
   const mix=l=>{l=l.slice();for(let i=l.length-1;i>0;i--){const j=r()*(i+1)|0;[l[i],l[j]]=[l[j],l[i]]}return l},[names,tones,hues]=POOL[k],hs=hues.split(' '),num=mix([...Array(20).keys()].map(i=>i+1)),cuts=mix(['spike','swept','quiff','curtain','curls','buzz','spike','bob','pony','long','bun']),first=mix(tones);
   return made[k]=names.split(' ').map((name,i)=>{const tone=TONES.indexOf(TONES[first[i%first.length]]),hue0=hs[r()*hs.length|0],hair=HUES[tone>3&&!['black','dark'].includes(hue0)?'dark':hue0],style=cuts[i],pale=['light','blond','red'].some(h=>HUES[h]===hair),long=['bob','pony','long','bun'].includes(style),q=r();
-    return{name:name.replace('|',' '),num:num[i],skin:TONES[first[i%first.length]],hair,style,eyes:pale?['#5f86a8','#6b8a62','#7a6a4c'][r()*3|0]:['#4a2f20','#5b3a24','#3a2519'][r()*3|0],big:i===2||i===3||i===8?1.09:i===4||i===9?1.05:i===6?.95:1,
+    const turn={pony:['pony','braid','side'],long:['half','braid','long'],bob:['bob','pixie','bob'],bun:['bun','twin','bun']}[style];return{name:name.replace('|',' '),num:num[i],skin:TONES[first[i%first.length]],hair,style:turn?turn[(num[i]+i)%3]:style,eyes:pale?['#5f86a8','#6b8a62','#7a6a4c'][r()*3|0]:['#4a2f20','#5b3a24','#3a2519'][r()*3|0],big:i===2||i===3||i===8?1.09:i===4||i===9?1.05:i===6?.95:1,
       lash:long||q<.2?1:0,brow:q<.4?11:8,eye:[.97+r()*.1,.82+r()*.3,r()*.16-.03,.9+r()*.15],head:[.98+r()*.05,.97+r()*.09,.94+r()*.12],extra:q>.9?'glasses':q>.8?'headband':'',mark:q>.42&&q<.5?'freckles':q>.5&&q<.56?'mole':''}});
 }
 let friendSquad=null; // the names and looks your friend chose for their team, in a match on two phones
 const roster=k=>careerMe(k,squadOf(k).map((p,i)=>({...p,...(p.none?{}:(friendSquad&&friendSquad.k===k?friendSquad.list:cfg.squads?.[k])?.[i]||{})})));
-function cast(k,side){roster(k).forEach((p,i)=>{const l=SLOTS[side][i];Object.assign(FOLK[l],{mark:'',extra:'',lash:0,gear:null,rival:false,from:null,full:'',bio:'',cap:false,act:'',stance:0,none:false,face:faceFrom(p,i),...p,...(p.style==='tudung'?{lash:1,extra:p.extra==='headband'?'':p.extra}:{})});forgetFace(l)})}
+function cast(k,side){roster(k).forEach((p,i)=>{const l=SLOTS[side][i];Object.assign(FOLK[l],{mark:'',extra:'',lash:0,gear:null,rival:false,from:null,full:'',bio:'',cap:false,act:'',stance:0,none:false,face:faceFrom(p,i),...p,...(p.style==='tudung'?{lash:1,extra:p.extra==='headband'?'':p.extra}:{})});if(!p.none)ownLook(FOLK[l]);forgetFace(l)})}
+/* What sets one player apart from the next: the shape of eyes, brows and lips, how they smile or sulk, how a tudung is worn, knee pads and wristbands.
+   It follows from the name, so the same player always looks the same */
+function ownLook(k){
+  const r=seeded((k.full||k.name)+'own'),pick=(...l)=>l[Math.min(l.length-1,r()*l.length|0)];
+  k.own={joy:pick('joy','joy','beam','beam','wink'),sad:pick('sad','sad','pout','grit'),calm:/roar|firm|cool/.test(k.face)?'calm':pick('calm','smile','smile')};k.wow=/shout|grin|teeth|calm/.test(k.face)&&r()<.6;
+  k.pad=pick('','','white','kit');k.band=pick('','','','white','trim');k.warm='';k.veil=0;k.arch=k.lid=k.lipW=k.lipH=0;k.moleAt=null;if(!k.lash)return;
+  const old=k.eye||[1,1.05,.05,1],wide=r(),asian=k.from?.asian??.4;k.eye=[.95+r()*.15,.88+wide*.30,-.05+r()*.20,.92+wide*.16];k.head=[.98+r()*.04,.95+r()*.09,.92+r()*.09];
+  k.lash=pick(1,1,2,3);k.brow=4.4+r()*3.8;k.arch=-3+r()*9;k.lid=r()<asian*.35?0:r()*5;k.lipW=.88+r()*.24;k.lipH=.88+r()*.30;k.mark=pick('','','','dimples','dimples','mole','freckles');if(k.mark==='freckles'&&TONES.indexOf(k.skin)>3)k.mark='dimples';
+  k.moleAt=pick([168,6],[92,-2],[150,30],[108,26]);k.veil=pick(0,1,2,3);if(k.style!=='tudung')k.warm=pick('','','','dark','white');
+}
 function cleanPlayer(p){const q={};if(typeof p.name==='string'&&p.name.trim())q.name=p.name.slice(0,12);if(p.num>=1&&p.num<=99)q.num=p.num|0;if(TONES.includes(p.skin))q.skin=p.skin;if(/^#[0-9a-f]{6}$/i.test(p.hair))q.hair=p.hair;if(STYLE_NAMES[p.style])q.style=p.style;if(p.extra in EXTRAS)q.extra=p.extra;return q}
 function cleanSquads(){ // saved changes are checked before they are used
   const out={},src=cfg.squads&&typeof cfg.squads==='object'?cfg.squads:{};

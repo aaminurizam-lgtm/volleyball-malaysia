@@ -36,7 +36,7 @@ Kavita Devi/Kavita/f4slick hair:#1d191c face:shout act:block/Two hands over the 
 Danish Haikal/Danish/m1messy hair:#80583a face:grin stance:4 act:serve/Comes on to serve, and comes on smiling./Masuk untuk servis, dan masuk dengan senyuman.`,
 kul:`Daniel Ong/Daniel/m1quiff hair:#5b2a1f face:grin act:set stance:4/Flashy, streetball-style playmaker./Pengumpan bergaya jalanan yang penuh gaya.
 Puteri Balqis/Balqis/f2tudung face:cool act:dig stance:3/Calm back-row stabiliser and emergency setter./Penstabil barisan belakang yang tenang, pengumpan kecemasan.
-Priya Nair/Priya/f4long hair:#1a1416 face:teeth act:spike stance:1/Lightning-fast back-row attacker./Penyerang barisan belakang sepantas kilat.
+Priya Nair/Priya/f4half hair:#1a1416 face:teeth act:spike stance:1/Lightning-fast back-row attacker./Penyerang barisan belakang sepantas kilat.
 Hakim Nordin/Hakim/m3crop hair:#17141a face:roar act:block stance:5/Towering blocker who dominates the net./Pengadang tinggi yang menguasai jaring.
 Darren Koh/Darren/m1spike hair:#b98a3c face:grin act:dive stance:6 headband/Trash-talking speedster who chases every ball./Si pantas bermulut lantang yang mengejar setiap bola.
 Syafiq Roslan/Syafiq/m2messy hair:#211a1e face:firm act:spike stance:7/Clutch finisher when the score is level./Penamat andalan ketika mata seri.`,
@@ -53,14 +53,14 @@ Bryan Teh/Bryan/m1crop hair:#1a1a20 glasses face:cool act:block stance:7/Quiet, 
 Luqman Hakim/Luqman/m3messy hair:#3a2418 face:teeth act:dive stance:6/Reflex machine on tipped balls./Mesin refleks untuk bola tip.
 Amira Safiyya/Amira/f2bob hair:#2c1f2b face:firm act:serve stance:4/Float serve specialist./Pakar servis apung.`,
 prk:`Harith Danial/Harith/m2spike hair:#1a171b face:roar act:set stance:5/Loud, passionate leader./Ketua yang lantang dan bersemangat.
-Anis Sofea/Anis/f2pony hair:#2a1a17 face:teeth act:dig stance:1/Tireless defender who turns digs into attacks./Pertahanan tanpa penat yang menukar sanggaan menjadi serangan.
+Anis Sofea/Anis/f2half hair:#2a1a17 face:teeth act:dig stance:1/Tireless defender who turns digs into attacks./Pertahanan tanpa penat yang menukar sanggaan menjadi serangan.
 Ethan Ng/Ethan/m1messy hair:#8f929c face:shout act:spike stance:7/Jumps high and hangs in the air./Lompat tinggi dan tergantung di udara.
 Siva Kumar/Siva/m5crop hair:#15121a face:firm act:block stance:5/The Iron Gate in the middle of the net./Pintu Besi di tengah jaring.
 Qistina Maya/Qistina/f2tudung face:grin act:dig stance:2/Cheerful morale booster with crisp passes./Penaik semangat yang ceria dengan sanggaan kemas.
 Rizal Effendi/Rizal/m3swept hair:#241b18 face:roar act:spike stance:3/Heavy line-shot specialist./Pakar rejaman lurus yang berat.`,
 kdh:`Akmal Azhar/Akmal/m3crop hair:#1c1817 face:calm act:set stance:5/Steady tempo controller who never panics./Pengawal tempo yang tidak pernah panik.
 Nurin Jazlina/Nurin/f2tudung face:firm act:spike stance:1/All-court marathon runner./Pelari maraton di seluruh gelanggang.
-Xin Yi Ooi/Xin Yi/f1bob hair:#1e222c face:teeth act:spike stance:3/Relentless at hitting off the block./Tidak jemu memukul ke tangan pengadang.
+Xin Yi Ooi/Xin Yi/f1twin hair:#1e222c face:teeth act:spike stance:3/Relentless at hitting off the block./Tidak jemu memukul ke tangan pengadang.
 Thinesh Rao/Thinesh/m4messy hair:#1b1518 face:cool act:block stance:2/Takes the sting out of spikes with a soft touch./Melembutkan rejaman dengan sentuhan halus.
 Haziq Firdaus/Haziq/m2buzz hair:#1d191a face:shout act:dive stance:6 headband/Never lets a rally die./Tidak pernah membiarkan rali mati.
 Najwa Hanim/Najwa/f3tudung face:grin act:spike stance:4/Tactical roll-shot attacker./Penyerang taktikal dengan bola golek.`,
@@ -83,13 +83,13 @@ Darshan Singh/Darshan/m4bun hair:#17131a face:firm act:block stance:5/Tallest mi
 Nadia Izzati/Nadia/f2tudung face:calm act:dig stance:3/Absorbs heavy spikes effortlessly./Menyerap rejaman berat dengan mudah.
 Faez Rahman/Faez/m3messy hair:#3b2417 face:shout act:spike stance:4/High-arc back-row attacker./Penyerang belakang dengan lengkung tinggi.`,
 mlk:`Tuah Razak/Tuah/m3swept hair:#1b1517 face:cool act:set stance:5 headband/Runs three-player decoy combinations./Mengatur gerak tipu tiga pemain.
-Adriana Lee/Adriana/f1long hair:#4a2c22 face:firm act:spike stance:1/Smooth from dig to spike./Lancar daripada sangga ke rejam.
-Shalini Menon/Shalini/f4pony hair:#181318 face:teeth act:spike stance:3/Quick slide-attack specialist./Pakar serangan gelincir yang pantas.
+Adriana Lee/Adriana/f1side hair:#4a2c22 face:firm act:spike stance:1/Smooth from dig to spike./Lancar daripada sangga ke rejam.
+Shalini Menon/Shalini/f4side hair:#181318 face:teeth act:spike stance:3/Quick slide-attack specialist./Pakar serangan gelincir yang pantas.
 Alif Imran/Alif/m2spike hair:#201a22 face:shout act:block stance:2/Fast along the net./Pantas di sepanjang jaring.
 Kelvin Sim/Kelvin/m1crop hair:#35303a face:teeth act:dig stance:6/Fearless chest-level digger./Penyangga berani separas dada.
 Izzah Syahirah/Izzah/f2tudung face:grin act:spike stance:7/Sharp cross-court finisher./Penamat silang yang tajam.`,
 nsn:`Khairul Anuar/Khairul/m3messy hair:#201719 face:roar act:spike stance:5/High-intensity rival energy./Tenaga pesaing yang membara.
-Jasmin Kaur/Jasmin/f3long hair:#2b1a17 face:teeth act:serve stance:4/Fearless jump-float server./Servis apung lompat tanpa gentar.
+Jasmin Kaur/Jasmin/f3braid hair:#2b1a17 face:teeth act:serve stance:4/Fearless jump-float server./Servis apung lompat tanpa gentar.
 Faizul Nizam/Faizul/m3crop hair:#1a1619 face:shout act:spike stance:7/Explosive approach speed./Larian masuk yang meletup.
 Jia Hao Yap/Jia Hao/m1spike hair:#6a4a26 face:grin act:block stance:2/Aggressive hunter of the stuff block./Pemburu adangan yang agresif.
 Sofia Ariffin/Sofia/f2tudung face:teeth act:dive stance:6/Dive-and-roll recovery expert./Pakar terjun dan guling.
@@ -101,17 +101,17 @@ Harvinder Gill/Harvinder/m3bun hair:#1c1619 face:cool act:block stance:5/Blocks 
 Hidayah Ismail/Hidayah/f3tudung face:firm act:dive stance:6/Quickest first step in the north./Langkah pertama terpantas di utara.
 Razif Omar/Razif/m3quiff hair:#1e1a24 face:grin act:spike stance:4/Sneaky attacker on the second touch./Penyerang licik pada sentuhan kedua.`,
 sbh:`Jayden Mojigoh/Jayden/m2messy hair:#54331f face:cool act:spike stance:7/Effortless, sky-high jumps./Lompatan setinggi langit tanpa susah payah.
-Ellysa Liew/Ellysa/f1pony hair:#1f1d26 face:shout act:spike stance:1/All-round ace in the air./Jaguh serba boleh di udara.
+Ellysa Liew/Ellysa/f1twin hair:#1f1d26 face:shout act:spike stance:1/All-round ace in the air./Jaguh serba boleh di udara.
 Aaron Binting/Aaron/m3spike hair:#1b1617 face:roar act:spike stance:5/Spikes straight over double blocks./Merejam terus melepasi adangan berdua.
-Clarissa Wong/Clarissa/f1bun hair:#2e211f face:firm act:block stance:3/High-reach roof specialist./Pakar adangan dengan capaian tinggi.
+Clarissa Wong/Clarissa/f1pixie hair:#2e211f face:firm act:block stance:3/High-reach roof specialist./Pakar adangan dengan capaian tinggi.
 Syahmi Japar/Syahmi/m3crop hair:#191519 face:teeth act:dive stance:6/Agile, acrobatic rescuer./Penyelamat lincah dan akrobatik.
-Natasha Anak Jimmy/Natasha/f2long hair:#3a201a face:teeth act:serve stance:4 headband/High-speed top-spin server./Servis pusingan atas berkelajuan tinggi.`,
+Natasha Anak Jimmy/Natasha/f2half hair:#3a201a face:teeth act:serve stance:4 headband/High-speed top-spin server./Servis pusingan atas berkelajuan tinggi.`,
 swk:`Gerald Anak Bantin/Gerald/m3curtain hair:#17141a face:roar act:set stance:5/Never-say-die captain./Kapten yang pantang menyerah.
 Melissa Anak Ujang/Melissa/f2pony hair:#2c1a16 face:cool act:spike stance:1/Switches from power to finesse./Bertukar daripada kuasa kepada kehalusan.
 Desmond Chia/Desmond/m1quiff hair:#25222b face:roar act:spike stance:7/Thunderous back-row cannon./Meriam belakang yang bergemuruh.
 Nurul Izzah/Nurul/f2tudung face:teeth act:block stance:2/Relentless at the net./Tidak kenal penat di jaring.
 Ravi Chandran/Ravi/m5crop hair:#14121a face:calm act:dig stance:6/Calm in the eye of the storm./Tenang di tengah ribut.
-Evelyn Ting/Evelyn/f1bob hair:#4d2022 face:grin act:spike stance:4/Sharp diagonal cutter./Pemotong pepenjuru yang tajam.`,
+Evelyn Ting/Evelyn/f1pixie hair:#4d2022 face:grin act:spike stance:4/Sharp diagonal cutter./Pemotong pepenjuru yang tajam.`,
 pjy:`Rayyan Mikael/Rayyan/m2swept hair:#1b1e2a glasses face:cool act:set stance:7/Sets with robotic precision./Mengumpan setepat robot.
 Alesya Zahra/Alesya/f2bun hair:#281c1a face:calm act:dig stance:3/Disciplined and error-free./Berdisiplin dan tanpa kesilapan.
 Zachary Tan/Zachary/m1curtain hair:#3b2f2c face:firm act:spike stance:5/A perfectly timed textbook swing./Hayunan buku teks pada masa yang sempurna.
@@ -128,19 +128,19 @@ Afiqah Rahman/Afiqah/f3pony hair:#241816 face:teeth act:serve stance:4 headband/
 const BENCH={
 kul:'Azrul Hisham/Azrul/m3crop Vanessa Lau/Vanessa/f1pony Kumar Ganesan/Kumar/m5buzz Irdina Sofiya/Irdina/f2tudung Joshua Lim/Joshua/m1swept',
 jhr:'Megat Farhan/Farhan/m3quiff Hui Min Teo/Hui Min/f1lob Redzuan Salleh/Redzuan/m3messy Pavithra Suresh/Pavithra/f4bun Izzat Hakimi/Izzat/m2neat',
-png:'Jun Wei Khoo/Jun Wei/m1messy Alya Batrisyia/Alya/f2tudung Shankar Pillai/Shankar/m5crop Zi Qian Lee/Zi Qian/f1long Hafiz Azmi/Hafiz/m2choppy',
+png:'Jun Wei Khoo/Jun Wei/m1messy Alya Batrisyia/Alya/f2tudung Shankar Pillai/Shankar/m5crop Zi Qian Lee/Zi Qian/f1half Hafiz Azmi/Hafiz/m2choppy',
 prk:'Shahrul Nizam/Shahrul/m3buzz Kai Xin Foo/Kai Xin/f1bob Vikram Singh/Vikram/m4bun Maisarah Aziz/Maisarah/f3tudung Yong Sheng Wong/Yong Sheng/m1spike',
-kdh:'Ammar Zulfadli/Ammar/m3swept Deepa Raman/Deepa/f4pony Boon Keat Lim/Boon Keat/m1buzz Hana Insyirah/Hana/f2tudung Ridhwan Saad/Ridhwan/m3curls',
+kdh:'Ammar Zulfadli/Ammar/m3swept Deepa Raman/Deepa/f4braid Boon Keat Lim/Boon Keat/m1buzz Hana Insyirah/Hana/f2tudung Ridhwan Saad/Ridhwan/m3curls',
 ktn:'Wan Azim/Azim/m3crop Siew Ling Chan/Siew Ling/f1lob Nik Shahmi/Shahmi/m2curls Nik Amalina/Amalina/f2tudung Hari Prasad/Hari/m5messy',
-trg:'Syed Imran/Imran/m2messy Batrisya Hani/Batrisya/f3tudung Zhi Hao Ong/Zhi Hao/m1quiff Anjali Kumari/Anjali/f4long Khalis Rosli/Khalis/m3neat',
+trg:'Syed Imran/Imran/m2messy Batrisya Hani/Batrisya/f3tudung Zhi Hao Ong/Zhi Hao/m1quiff Anjali Kumari/Anjali/f4braid Khalis Rosli/Khalis/m3neat',
 phg:'Amirul Hakim/Amirul/m3spike Suraya Hamid/Suraya/f2tudung Logan Raj/Logan/m4quiff Pei Shan Gan/Pei Shan/f1bun Taufiq Jamal/Taufiq/m3choppy',
-mlk:'Johan Affandi/Johan/m2swept Christina Lopez/Christina/f2long Jebat Rahman/Jebat/m3spike Iman Safwa/Iman/f2tudung Wen Jie Chua/Wen Jie/m1curtain',
+mlk:'Johan Affandi/Johan/m2swept Christina Lopez/Christina/f2side Jebat Rahman/Jebat/m3spike Iman Safwa/Iman/f2tudung Wen Jie Chua/Wen Jie/m1curtain',
 nsn:'Danial Haqim/Danial/m2quiff Aqilah Zain/Aqilah/f3tudung Tamil Selvan/Selvan/m5crop Li Ting Ho/Li Ting/f1slick Hazwan Idris/Hazwan/m3messy',
-pls:'Fikri Hamdan/Fikri/m3crop Mei Xuan Goh/Mei Xuan/f1pony Arif Budiman/Arif/m2choppy Syuhada Noor/Syuhada/f2tudung Ganesh Moorthy/Ganesh/m5curls',
-sbh:'Alvin Gimbang/Alvin/m2curtain Juliana Majalap/Juliana/f2long Jerome Lojuta/Jerome/m3swept Siti Norain/Norain/f3tudung Kelly Chin/Kelly/f1bob',
-swk:'Brandon Anak Jali/Brandon/m2messy Stephanie Lai/Stephanie/f1lob Hafizuddin Bujang/Hafizuddin/m3buzz Felicia Anak Kudi/Felicia/f2pony Awang Syazwan/Syazwan/m2neat',
-pjy:'Irsyad Naim/Irsyad/m2neat Yasmin Adelia/Yasmin/f2tudung Dominic Yeo/Dominic/m1crop Kirthana Devan/Kirthana/f4bun Ammar Haris/Haris/m3swept',
-lbn:'Azlan Shah/Azlan/m3messy Nadhirah Yusof/Nadhirah/f2tudung Terence Chin/Terence/m1curtain Marina Abdullah/Marina/f3bob Suresh Nathan/Suresh/m5quiff'};
+pls:'Fikri Hamdan/Fikri/m3crop Mei Xuan Goh/Mei Xuan/f1twin Arif Budiman/Arif/m2choppy Syuhada Noor/Syuhada/f2tudung Ganesh Moorthy/Ganesh/m5curls',
+sbh:'Alvin Gimbang/Alvin/m2curtain Juliana Majalap/Juliana/f2braid Jerome Lojuta/Jerome/m3swept Siti Norain/Norain/f3tudung Kelly Chin/Kelly/f1bob',
+swk:'Brandon Anak Jali/Brandon/m2messy Stephanie Lai/Stephanie/f1lob Hafizuddin Bujang/Hafizuddin/m3buzz Felicia Anak Kudi/Felicia/f2pixie Awang Syazwan/Syazwan/m2neat',
+pjy:'Irsyad Naim/Irsyad/m2neat Yasmin Adelia/Yasmin/f2tudung Dominic Yeo/Dominic/m1crop Kirthana Devan/Kirthana/f4twin Ammar Haris/Haris/m3swept',
+lbn:'Azlan Shah/Azlan/m3messy Nadhirah Yusof/Nadhirah/f2tudung Terence Chin/Terence/m1curtain Marina Abdullah/Marina/f3side Suresh Nathan/Suresh/m5quiff'};
 const NET_BIO='Quick feet, and quicker hands at the net./Kaki pantas, tangan lebih pantas di jaring.|Reads the setter and is there first./Membaca pengumpan dan sampai dahulu.|Long arms. Closes the gap in the block./Lengan panjang. Menutup ruang di adangan.|Hits the fast ball before the block is up./Merejam bola pantas sebelum adangan naik.|Patient, with a heavy pair of hands./Sabar, dengan sepasang tangan yang berat.|Jumps late and still gets there./Lompat lewat tetapi tetap sempat.|Tallest in class since the age of ten./Paling tinggi dalam kelas sejak umur sepuluh tahun.|Says little, blocks a lot./Kurang bercakap, banyak mengadang.|Loves a stuffed ball more than lunch./Lebih suka adangan daripada makan tengah hari.'.split('|'),
   BIOS3=[NET_BIO,'Comes on for the long rallies./Masuk untuk rali yang panjang.|Passes first, hits second, smiles always./Sangga dahulu, rejam kemudian, sentiasa senyum.|Short run-up, hard swing./Larian pendek, hayunan kuat.|Serves short when you expect long./Servis pendek ketika anda jangka jauh.|First one in the hall, last one out./Orang pertama masuk dewan, orang terakhir keluar.|Hits the line when everyone expects the corner./Rejam ke garisan ketika semua menjangka penjuru.'.split('|'),NET_BIO,'Waits all match for one big swing./Menunggu sepanjang perlawanan untuk satu rejaman besar.|Hits high and never looks down./Rejam tinggi dan tidak pernah pandang bawah.|Rolls it over the block when it matters./Golek bola melepasi adangan pada saat penting.|Strong from the back row./Kuat dari baris belakang.|Brings noise, energy and a jump serve./Membawa sorakan, tenaga dan servis lompat.|Calm on the last ball./Tenang pada bola terakhir.'.split('|'),'Quick hands and a quicker tip./Tangan pantas, tip lebih pantas.|Talks all the time, and everybody listens./Bercakap tanpa henti, dan semua mendengar.|Never sets the same ball twice./Tidak pernah mengumpan bola yang sama dua kali.|Softest fingers in the school./Jari paling lembut di sekolah.|Slows the game down when it gets wild./Memperlahankan permainan apabila terlalu rancak.|Knows every hitter\'s favourite ball./Tahu bola kegemaran setiap perejam.'.split('|')];
 const BIO_MS={}; // what each player is known for, in Malay

@@ -555,6 +555,11 @@ Shoulder length|Paras bahu
 Long|Panjang
 Tied back|Diikat ke belakang
 Ponytail|Ekor kuda
+Long plait|Tocang panjang
+Two plaits|Dua tocang
+Half up|Separuh ikat
+Side ponytail|Ekor kuda tepi
+Pixie cut|Potongan pixie
 Bun|Sanggul
 Tudung|Tudung
 Nothing extra|Tiada tambahan

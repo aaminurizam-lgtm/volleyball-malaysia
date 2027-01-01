@@ -13,7 +13,7 @@ const MIX_LIGHT=`
     return min(o,vec3(.955));}
 `;
 /* The head: fitted so the painted eyes sit where the body's own eyes would be */
-function MOODS(o,mode,t){const [hit,work]=faceOf(o.look);return o.mood||(o.show?hit:o.cheer?(o.star&&o.joy<1.2?hit==='roar'?'roar':'shout':'joy'):o.sad?'sad':/^(swing|block|dive|reach|swing0)$/.test(mode)?hit:/load|runup|dig|set/.test(mode)||mode==='ready'&&o.low>.6?work:o.sign==='talk'&&Math.sin(t*9)>0?'joy':'calm')}
+function MOODS(o,mode,t){const [hit,work]=faceOf(o.look);if(o.mood)return o.mood;const m=(o.show?hit:o.cheer?(o.star&&o.joy<1.2?hit==='roar'?'roar':'shout':'joy'):o.sad?'sad':/^(swing|block|dive|reach|swing0)$/.test(mode)?hit:/load|runup|dig|set/.test(mode)||mode==='ready'&&o.low>.6?work:o.sign==='talk'&&Math.sin(t*9)>0?'joy':'calm');return m==='calm'||m==='joy'||m==='sad'?ownMood(o.look,m):/^(reach|dive)$/.test(mode)&&FOLK[o.look].wow?'wow':m}
 function drawHead(H,o,st,mode,lag){
   const k=FOLK[o.look],K=H.K,z=10.5*K/7.25,[kx,ky,kz]=k.head||[1,1,1],ey=H.tip['eye.L'],hf=V(0,0,1).applyQuaternion(H.qh),hu=V(0,1,0).applyQuaternion(H.qh),hr=hf.clone().cross(hu),
     hd=H.ph.clone().addScaledVector(hu,(ey.y-H.rest[5].y)*K+z*.10).addScaledVector(hf,(ey.z-H.rest[5].z)*K-z*.72);
@@ -22,10 +22,13 @@ function drawHead(H,o,st,mode,lag){
   const f=faceOn[o.look],t=ft,dt=Math.min(.05,o.dt||.016),e=st.eyes||(st.eyes={x:0,y:0,wait:1+Math.random()*3});f.visible=true;f.matrix.copy(_m);f.material=faceMat(o.look);
   // the eyes reach the ball before the head does; at rest they wander a little. Blinks come at uneven times
   const g=1-Math.exp(-dt*18),idle=o.calm?Math.sin(t*.9)*Math.sin(t*.37)*2.4:0;e.x+=(clamp(-(st.gy||0)*17+idle,-8,8)-e.x)*g;e.y+=(clamp(-(st.gp||0)*12,-4.5,4.5)-e.y)*g;f.material.userData.gaze.set(e.x,e.y);
-  e.wait-=dt;if(e.wait<-.12)e.wait=1.5+Math.random()*3.5;f.material.map=facePic(o.look,e.wait<0&&/calm|grit|cool|firm/.test(mood)?'blink':mood);
+  e.wait-=dt;if(e.wait<-.12)e.wait=1.5+Math.random()*3.5;f.material.map=facePic(o.look,e.wait<0&&/calm|grit|cool|firm|smile|beam|pout/.test(mood)?'blink':mood);
   if(k.extra)put(k.extra,k.extra==='headband'?_m2.copy(_m).scale(_s.set(.955,1,.945)):_m,k.extra==='glasses'?'#1d1d26':apart(o.trim,k.hair)>.35&&apart(o.trim,k.skin)>.3?o.trim:'#f4f1e8');if(k.style!=='tudung')for(const e of [-1,1]){_m2.copy(f.matrix);put('ear',_m2.multiply(earDrawn[e]),k.skin)}
-  if(k.style==='tudung'){const vu=V(0,1,0).applyQuaternion(H.qv),vf=V(0,0,1).applyQuaternion(H.qv),at=hd.clone().addScaledVector(hu,-z).addScaledVector(vu,z);_m2.makeBasis(vf.clone().multiplyScalar(z*kx),vu.clone().multiplyScalar(z),vf.clone().cross(vu).multiplyScalar(z*.95)).setPosition(at);put('wrap',_m2,veilOf(o))} // the cloth round the neck rests on the chest
-  const m=_m.elements,fly=/lob|long|slick|pony|bob/.test(k.style)?1.15:.75;m[3]=lag.dot(hf)/z*fly;m[7]=lag.dot(hu)/z*fly;m[11]=lag.dot(hr)/z*fly;put('hair-'+k.style,_m,k.style==='tudung'?veilOf(o):k.hair);
+  if(k.style==='tudung'){const vu=V(0,1,0).applyQuaternion(H.qv),vf=V(0,0,1).applyQuaternion(H.qv),at=hd.clone().addScaledVector(hu,-z).addScaledVector(vu,z);_m2.makeBasis(vf.clone().multiplyScalar(z*kx),vu.clone().multiplyScalar(z),vf.clone().cross(vu).multiplyScalar(z*.95)).setPosition(at);const e2=_m2.elements,lx=lag.dot(vf)/z*.9,ly=lag.dot(vu)/z*.5,lz=(lag.dot(hr)+(st.tail||0)*1.2)/z*.9;e2[3]=lx;e2[7]=ly;e2[11]=lz;put('wrap'+(k.veil||0),_m2,veilOf(o));put('inner',_m,underOf(o)===veilOf(o)?C(veilOf(o)).multiplyScalar(.55).getStyle():underOf(o))} // the cloth round the neck rests on the chest
+  // hair swings from side to side with each step, and out behind when the head turns
+  const tail=/lob|long|slick|pony|bob|braid|twin|half|side/.test(k.style),v0=Math.min(1,(o.v||0)/320),yawNow=Math.atan2(hf.z,hf.x),spin=st.yaw0==null?0:((yawNow-st.yaw0+Math.PI)%TAU+TAU)%TAU-Math.PI;st.yaw0=yawNow;const push=calm.matches?0:Math.sin((o.run||0))*v0*3.4-clamp(spin/dt,-9,9)*.55+(o.calm?Math.sin(t*1.3)*.25:0);
+  st.tailV=((st.tailV||0)+((push-(st.tail||0))*120)*dt)*Math.exp(-5.5*dt);st.tail=clamp((st.tail||0)+st.tailV*dt,-7,7);
+  const m=_m.elements,fly=tail?1.15:.75,bob2=tail&&!calm.matches?Math.abs(Math.cos(o.run||0))*v0*1.5:0;m[3]=(lag.dot(hf)-v0*1.6*(tail?1:0))/z*fly;m[7]=(lag.dot(hu)+bob2)/z*fly;m[11]=(lag.dot(hr)+st.tail)/z*fly;put('hair-'+k.style+(k.style==='tudung'?k.veil||0:''),_m,k.style==='tudung'?veilOf(o):k.hair);
   if(mode==='swing'&&o.y>20&&H.hand)Arc.add(st,H.hand[0],H.hand[1]);
 }
 /* The path of a spiking hand, drawn as one thin crescent that fades at once */

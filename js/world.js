@@ -11,8 +11,9 @@ const PLACE={
       #endif
       vec3 q=vec3(dot(wm[0].xyz,wm[0].xyz),dot(wm[1].xyz,wm[1].xyz),dot(wm[2].xyz,wm[2].xyz)),wn=normalize(mat3(wm)*(normal/q)),wp=(wm*vec4(position,1.)).xyz;`,
   sway:`mat4 wm=instanceMatrix;vec3 lag=vec3(wm[0][3],wm[1][3],wm[2][3]);wm[0][3]=wm[1][3]=wm[2][3]=0.;
-      vec3 q=vec3(dot(wm[0].xyz,wm[0].xyz),dot(wm[1].xyz,wm[1].xyz),dot(wm[2].xyz,wm[2].xyz)),wn=normalize(mat3(wm)*(normal/q)),wp=(wm*vec4(position+lag*smoothstep(1.,2.1,length(position)),1.)).xyz;`
+      vec3 q=vec3(dot(wm[0].xyz,wm[0].xyz),dot(wm[1].xyz,wm[1].xyz),dot(wm[2].xyz,wm[2].xyz)),wn=normalize(mat3(wm)*(normal/q)),wp=(wm*vec4(position+lag*smoothstep(1.,2.3,length(position))*(1.+.35*smoothstep(1.7,2.6,length(position))),1.)).xyz;`
 };
+PLACE.drape=PLACE.sway.replace(/position\+lag.*?,1\.\)\)/,'position+lag*smoothstep(-.7,-2.1,position.y),1.))'); // cloth round the neck: only its lower end moves
 const uBlow={value:0};
 const placed=v=>v.replace('#include <project_vertex>','vec4 mvPosition=viewMatrix*vec4(wp,1.);gl_Position=projectionMatrix*mvPosition;');
 function cel(o={},{arms=false,mode='',kind=0,shoe='',ground=1}={}){ // kind: 1 skin, 2 cloth, 3 hair, 4 the ball
