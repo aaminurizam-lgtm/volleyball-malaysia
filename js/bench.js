@@ -2,7 +2,7 @@
 /* The bench: what every player has done, how tired they are, timeouts, substitutions and the plays you call. No drawing in here. */
 const WORK=['srv','ace','att','kill','blk','dig','set','ast','err'], EFFORT={jump:.021,dive:.027,run:.000016,touch:.003};
 const RESERVE={O:7,M:8,P:9,S:10};
-const starter=p=>p.side?['d','h','f','g','e','i'][p.i]:['a','zoe','maya','kai','leo','b'][p.i]; // who began the match in this place
+const starter=p=>p.side?['g','h','f','d','e','i'][p.i]:['a','zoe','maya','kai','leo','b'][p.i]; // who began the match in this place
 const inPlace=p=>p.sub||starter(p); // who holds the place now, also while the libero stands in
 const reserve=p=>{const l=SLOTS[p.side][RESERVE[p.role]];return FOLK[l].none?SLOTS[p.side][RESERVE.O]:l}; // in a small squad one player covers several places
 const ledger=(t,l)=>t.book[l]||(t.book[l]=Object.fromEntries(WORK.map(k=>[k,0])));
@@ -20,7 +20,7 @@ function freshTeams(){ // a short match starts at 10 all, so the players have al
 function swapIn(p,look,quiet){ // look: who comes on
   const t=p.t,out=inPlace(p);if(hand(p)||look===out||t.subs<1||t.men.some(m=>m!==p&&inPlace(m)===look))return false;
   t.subs--;const seen=!isLibero(p);if(seen)M.leave.push({look:out,side:t.side,x:p.x,z:p.z,t:0});p.sub=look===starter(p)?null:look;
-  if(seen&&!(M.phase==='serve'&&p===server())){p.x=over(t,-rnd(70,130));p.z=ZH+86;p.y=p.vx=p.vy=p.vz=0;p.mark=null}if(!quiet)emit('sub',{p,out,in:look});return true;
+  if(seen&&!(M.phase==='serve'&&p===server())){p.x=over(t,-rnd(70,130));p.z=ZH+86;p.y=p.vx=p.vy=p.vz=0;p.mark=null;p.enter=true}if(!quiet)emit('sub',{p,out,in:look});return true;
 }
 function coach(t){ // one tired player at a time
   if(t.subs<1||M.done||M.mode!=='play')return;let best=null;
@@ -42,7 +42,7 @@ function breakTime(){ // between two points
 }
 /* Who earned the point. The team that touched the ball last either scored with it or gave it away */
 function credit(side,why){
-  const by=M.by,k=M.kind,A=M.attack;
+  const by=M.by,k=M.kind,A=M.attack;if(why==='late')return{what:'late',bad:server(),serve:true};
   if(M.last===side)return k==='serve'?{what:'ace',by}:k==='block'?{what:'block',by}:{what:'kill',by,loose:k==='bump'};
   if(M.tool&&k==='block'&&M.tool.side===side)return{what:'tool',by:M.tool};
   if(A&&A.p.side===side&&(k==='block'||k==='bump'&&M.touches[1-side]<2))return{what:A.kind==='serve'?'ace':A.kind==='block'?'block':'kill',by:A.p,off:true};

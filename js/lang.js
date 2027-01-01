@@ -404,6 +404,28 @@ Cover left|Jaga kiri
 Cover middle|Jaga tengah
 Cover right|Jaga kanan
 Ball in|Bola masuk
+In by {a} cm|Masuk {a} cm
+Out by {a} cm|Keluar {a} cm
+Serve out|Servis keluar
+Serve in the net|Servis kena jaring
+Into the net|Kena jaring
+Three touches, not over|Tiga sentuhan, tidak melepasi jaring
+Too slow to serve|Terlalu lambat servis
+Delay warning|Amaran lengah masa
+Serve within 8 seconds.|Servis dalam masa 8 saat.
+Next time it costs the point|Lain kali hilang satu mata
+Libero in|Libero masuk
+Libero out|Libero keluar
+Serve now! {a}|Servis sekarang! {a}
+Serve now!|Servis sekarang!
+You play {a}|Anda main sebagai {a}
+The libero is back on court|Libero kembali ke gelanggang
+The libero may not serve, and comes back when this serve ends|Libero tidak boleh servis, dan kembali selepas giliran servis ini
+Back at the net|Kembali ke barisan depan
+They took too long to serve|Mereka terlalu lambat servis
+More than 8 seconds to serve|Servis lebih daripada 8 saat
+The libero takes over in the back row.|Libero mengambil alih di barisan belakang.
+Never serves or attacks.|Tidak servis atau merejam.
 Ball out|Bola keluar
 Touched, then out|Disentuh, kemudian keluar
 You lose a life|Anda hilang satu nyawa

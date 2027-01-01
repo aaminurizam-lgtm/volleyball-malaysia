@@ -9,9 +9,9 @@ const NET=0, NETH=205, R=11.7, G=900, PG=1750, HALF=640, ZH=320, RUN=430, JUMP=5
 const ROLE=['M','S','O','M','P','O'];
 const POSITIONS={
   O:{i:2,name:'Outside',who:'Maya',look:'maya',text:'Passes serves and hits from the left. Always busy.'},
-  M:{i:3,name:'Middle',who:'Kai',look:'kai',text:'Blocks everything and hits through the middle.'},
+  M:{i:3,name:'Middle',who:'Kai',look:'kai',text:'Blocks everything and hits through the middle. The libero takes over in the back row.'},
   P:{i:4,name:'Opposite',who:'Leo',look:'leo',text:'Jumps highest and hits from the right.'},
-  L:{i:0,name:'Libero',who:'Ivy',look:'ivy',text:'Stays in the back row and digs. Never attacks.'},
+  L:{i:0,name:'Libero',who:'Ivy',look:'ivy',text:'Stays in the back row and digs. Never serves or attacks.'},
   S:{i:1,name:'Setter',who:'Zoe',look:'zoe',text:'Takes the second touch and picks who attacks.'}
 };
 const LEVELS=[
@@ -47,14 +47,21 @@ const hand=p=>!!p&&(p===me||p===me2), handOf=t=>t.side?me2:me;
 /* eyesOf: the person on this side who looks through their own player's eyes, if there is one */
 const eyesOf=side=>side?(M.net===1&&M.view2===1?me2:null):cfg.view===1?me:null;
 const split=()=>!!M.duo&&!M.net, roleOf=p=>M.net&&p===me2?M.role2:cfg.role;
-const isLibero=p=>p.role==='M'&&!front(p)&&!(hand(p)&&roleOf(p)!=='L');
+/* The libero's rule: in for a middle in the back row, out again as soon as that place comes to the net, and never the server. So while
+   the other middle serves the libero waits at the side. t.srv: does this team serve this rally? Your own career player is never taken off */
+const isLibero=p=>p.role==='M'&&!front(p)&&!(p.t.srv&&pos(p)===0)&&!(hand(p)&&roleOf(p)!=='L'&&(inCareer||M.mode!=='play'));
+const liberoOf=side=>side?'c':'ivy';
+function exchange(first){ // the libero and the middle change places at the side line, before the whistle
+  for(const t of T)for(const p of t.men){if(p.role!=='M')continue;const now=isLibero(p),was=p.lib;p.lib=now;p.enter=false;if(first||was==null||was===now||!/play|sim/.test(M.mode))continue;
+    const out=was?liberoOf(t.side):inPlace(p),x=p.x,z=p.z;M.leave.push({look:out,side:t.side,x,z,t:0});p.x=over(t,-rnd(150,215));p.z=ZH+84;p.y=p.vx=p.vy=p.vz=0;p.mark=null;p.enter=true;emit('libero',{p,out,in:looks(p),x,z})}
+}
 function pickMe(){ // the libero stands in for whichever middle is in the back row
   if(M.mode==='menu'||M.mode==='sim'){me=me2=null;return}
   me=seat(T[0],me,cfg.role);me2=M.duo?seat(T[1],me2,M.net?M.role2:cfg.role):null;
 }
 function seat(t,old,role){
   const now=role==='L'?t.men.find(p=>p.role==='M'&&!front(p)):t.men[POSITIONS[role].i];
-  if(old&&old!==now&&old.t===t)for(const k of ['x','z']){const v=old[k];old[k]=now[k];now[k]=v}
+  if(old&&old!==now&&old.t===t&&M.mode!=='play')for(const k of ['x','z']){const v=old[k];old[k]=now[k];now[k]=v}
   return now;
 }
 
@@ -223,17 +230,17 @@ function strike(p,c){
 
 /* ---------- Match flow ---------- */
 function newServe(first){
-  M.phase='serve';M.t=0;M.charge=0;M.chT=0;M.charging=false;M.ready=false;M.touches=[0,0];M.aimZ=0;M.toss=null;M.tool=null;M.super=null;M.fool=null;M.combo=null;M.attack=null;M.told=false;ball.hot=0;spinFree(ball);M.ev++;pickMe();{const s=server();M.jump=s===me?cfg.srv==='jump':s===me2?M.srv2==='jump':!/[MS]/.test(s.role)&&Math.random()<(s.t.ai.jump??.25)}
+  M.phase='serve';M.t=0;M.charge=0;M.chT=0;M.charging=false;M.ready=false;M.touches=[0,0];M.aimZ=0;M.toss=null;M.tool=null;M.super=null;M.fool=null;M.combo=null;M.attack=null;M.told=false;M.wt=M.left=M.more=0;ball.hot=0;spinFree(ball);M.ev++;T.forEach(t=>t.srv=/play|sim/.test(M.mode)&&M.server===t.side);pickMe();{const s=server();M.jump=s===me?cfg.srv==='jump':s===me2?M.srv2==='jump':!/[MS]/.test(s.role)&&Math.random()<(s.t.ai.jump??.25)}
   T.forEach(t=>{t.as=t.hitter=t.last=t.want=t.hero=null;t.back=t.riposte=false;t.asked=null;t.fooled=false;t.n=0;t.men.forEach(p=>{p.swing=p.lunge=0;p.in={j:0,h:0};p.was={h:1};p.shot=null;if(first){const s=p===server()?{x:over(t,-HALF-14-(M.jump?RUNIN:0)),z:t.dir*140}:spot(t,pos(p));p.x=s.x;p.z=s.z;p.y=p.vx=p.vy=p.vz=0;p.face=t.side?Math.PI:0}})});
   M.walk=M.mode==='play'&&cfg.cuts!==false&&(first||Math.max(...M.score)>=M.len-1&&M.score[0]!==M.score[1]&&M.lives==null&&!M.walked);if(M.walk){if(!first)M.walked=true;const s=server();s.x=over(s.t,-HALF+(M.jump?40:150));s.z=s.t.dir*70;s.vx=s.vz=0}
-  emit('ready');
+  exchange(first);emit('ready');
 }
 const turnFor=role=>((role==='L'?0:POSITIONS[role].i)-(role==='L'?5:3)+6)%6; // the rotation that starts this person in the front row, or the libero at the back
 function newMatch(o={}){
   T=[squad(0,brain(MATES,Math.min(2,o.lvl??1),o.us)),squad(1,brain(M.duo?MATES:LEVELS,o.lvl??1,o.them))];me=me2=null;
   if(M.mode!=='sim')T[0].rot=turnFor(cfg.role);
   T[1].rot=M.net?turnFor(M.role2):M.duo?T[0].rot:Math.random()*6|0; // two people start from the same place
-  Object.assign(M,{score:[0,0],server:Math.random()<.5?0:1,best:0,duel:[0,1].map(()=>({spikes:0,blocks:0,aces:0,digs:0})),done:false,cheer:0,rally:0,walked:false,drill:'',lives:null,seen:again()},o.keep||{});M.mine=M.duel[0];freshTeams();if(Array.isArray(o.keep?.bench))T.forEach((t,i)=>{const b=o.keep.bench[i]||{};for(const k of ['book','fit','outs','subs','soul'])if(b[k]!=null)t[k]=b[k];if(Array.isArray(b.on))t.men.forEach((p,j)=>p.sub=FOLK[b.on[j]]?b.on[j]:null)});
+  Object.assign(M,{since:0,score:[0,0],server:Math.random()<.5?0:1,best:0,duel:[0,1].map(()=>({spikes:0,blocks:0,aces:0,digs:0})),done:false,cheer:0,rally:0,walked:false,drill:'',lives:null,seen:again()},o.keep||{});M.mine=M.duel[0];freshTeams();if(Array.isArray(o.keep?.bench))T.forEach((t,i)=>{const b=o.keep.bench[i]||{};for(const k of ['book','fit','outs','subs','soul'])if(b[k]!=null)t[k]=b[k];if(Array.isArray(b.on))t.men.forEach((p,j)=>p.sub=FOLK[b.on[j]]?b.on[j]:null)});
   if(o.rot)T.forEach((t,i)=>t.rot=o.rot[i]);newServe(true);
 }
 const MATES=LEVELS.map((l,i)=>({...l,spd:[.95,.97,1][i],err:[62,58,48][i],react:.18,spike:.85,block:[.25,.4,.5][i],smart:[.35,.45,.6][i],save:.4,wild:[40,36,28][i],pow:[.95,1,1.05][i],serve:[.4,.8],learn:0,quick:[.35,.45,.6][i]}));
@@ -245,7 +252,7 @@ function point(side,why){
   if(hand(c.by))M.duel[c.by.side][what==='ace'?'aces':what==='block'?'blocks':'spikes']++;
   const practice=M.mode==='drill'||M.mode==='target';if(!practice){if(side&&M.lives!=null)M.lives--;M.score[side]++;if(M.server!==side){M.server=side;T[side].turn=1}} // winning the serve back means the team rotates
   M.done=M.mode==='play'&&(M.lives!=null?M.lives<1:Math.max(...M.score)>=M.len&&Math.abs(M.score[0]-M.score[1])>1);
-  if(M.done)M.mvp=bestPlayer();emit('point',{combo:Combo.point(side,what),side,what,yours,by:c.by||M.by,bad:c.bad,off:c.off,serve:c.serve,out:why==='out'});
+  if(M.done)M.mvp=bestPlayer();M.since=(M.since||0)+1;if(M.mode==='play'&&!M.done&&cfg.cuts!==false&&cfg.view!==1&&M.since>3&&(M.run.n===3||M.rally>8||M.since>5)){M.more=1.5;M.since=0}emit('point',{combo:Combo.point(side,what),side,what,yours,by:c.by||M.by,bad:c.bad,off:c.off,serve:c.serve,out:why==='out',how:what!=='error'||why==='out'?'':M.netEv===M.ev?'net':M.touches[1-side]>2&&M.last!==side?'three':''});
 }
 
 /* ---------- Team play: who takes the ball, and where everyone else goes ---------- */
@@ -366,12 +373,14 @@ function step(dt){
     if(p.y>0){p.vy-=PG*dt;p.y+=p.vy*dt;if(p.y<=0){p.y=0;p.vy=0;p.sq=.8;emit('land',{p})}}
   }
   if(M.phase==='serve'){
-    if(!M.ready&&M.t>.35&&Math.abs(sv.x-sv.go.x)<14&&Math.abs(sv.z-sv.go.z)<14)M.ready=true;
+    for(const t of T)for(const p of t.men)if(p.enter&&(Math.hypot(p.x-p.go.x,p.z-p.go.z)<60||M.t>3))p.enter=false;
+    if(!M.ready&&M.t>.35&&Math.abs(sv.x-sv.go.x)<14&&Math.abs(sv.z-sv.go.z)<14&&!T.some(t=>t.men.some(p=>p.enter))){M.ready=true;emit('go',{side:sv.side})} // the referee waits until everybody is in place
+    if(M.ready&&!M.toss&&M.mode==='play'){M.wt+=dt;M.left=M.wt>5?Math.max(1,Math.ceil(8-M.wt)):0;if(M.wt>8){M.charging=false;M.charge=0;if(!sv.t.late){sv.t.late=true;M.wt=M.left=0;emit('delay',{side:sv.side})}else{M.left=0;point(1-sv.side,'late');return}}} // eight seconds to serve: a warning first, after that it costs the point
     if(M.toss){const q=M.toss,w=sv.palm?.1:0;q.t+=dt;if(q.t<w){ball.x=sv.x+sv.palm[0];ball.y=sv.y+sv.palm[1];ball.z=sv.z+sv.palm[2];ball.vx=ball.vy=ball.vz=0;return}const u=Math.min(1,(q.t-w)/(q.T-w)),s=q.from||(q.from=[ball.x,ball.y,ball.z]),top=q.jump?LEAP+176:180;ball.x=lerp(s[0],q.jump?over(sv.t,-HALF+92):sv.x+sv.dir*45,u);ball.z=lerp(s[2],sv.z+sv.dir*8,u);ball.y=s[1]+(top-s[1])*u+(q.jump?4*100:4*72)*u*(1-u);ball.vx=ball.vy=ball.vz=0;if(u>=1)strike(sv,q.c);return}
     if(sv.palm&&!(sv===me&&cfg.view===1)){const h=sv.palm;ball.x=sv.x+h[0];ball.y=sv.y+h[1];ball.z=sv.z+h[2];ball.vx=ball.vy=ball.vz=0;return}
     ball.x=sv.x+sv.dir*(sv===me?80:46);ball.y=sv===me?124+(M.charging?M.charge*40:0):114+(M.charging?M.charge*10:0);ball.z=sv.z-sv.dir*10;ball.vx=ball.vy=ball.vz=0;return;
   }
-  const hitNet=stepBall(ball,dt);if(hitNet){emit('net',{v:hitNet,y:ball.y,z:ball.z,dir:ball.x<NET?1:-1});ball.hot=0}
+  const hitNet=stepBall(ball,dt);if(hitNet){M.netEv=M.ev;emit('net',{v:hitNet,y:ball.y,z:ball.z,dir:ball.x<NET?1:-1});ball.hot=0}
   if(M.phase==='rally')contact();
   if(ball.y<R){
     ball.y=R;
@@ -382,7 +391,7 @@ function step(dt){
     bounce(ball);
   }
   if(M.phase==='timeout'&&M.t>30){carryOn();emit('resume')}
-  if(M.phase==='point'&&M.t>(M.mode==='play'?PAUSE:1.6)){
+  if(M.phase==='point'&&M.t>(M.mode==='play'?PAUSE+(M.more||0):1.6)){
     if(M.mode==='drill'||M.mode==='target'||M.done){if(!M.told){M.told=true;emit('next')}}
     else if(M.mode==='play')breakTime();else carryOn();
   }else if(M.phase!=='point')M.told=false;

@@ -101,4 +101,5 @@ function setLight(){ // called at the start, and whenever the graphics setting c
 function plainFloor(){shine=false;uGloss.value=uCast.value=0;casters.forEach(m=>m.visible=false);for(const k in batch)if(batch[k].c)batch[k].c.visible=false;ballMesh.children[0].visible=false} // a slow phone: drop the mirror and soft shadows, keep the rest
 let warmN=0;function warm(){ // paint the other expressions ahead of time, one every few frames
   if(++warmN%5)return;if(!Cut.cam&&cfg.cuts)return Cut.build();for(const l of [...SLOTS[0].slice(0,7),...SLOTS[1].slice(0,7),...SLOTS[0].slice(7),...SLOTS[1].slice(7)])if(!FOLK[l].none)for(const mood of moodsOf(l))if(!faces[l]?.[mood]){renderer.initTexture(facePic(l,mood));return}
+  for(const l of ['boss','boss2'])for(const mood of ['firm','shout','grit','smile','joy','grin','roar','beam','sad','wow','pout'])if(!faces[l]?.[mood]){renderer.initTexture(facePic(l,mood));return}
 }

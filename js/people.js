@@ -25,7 +25,10 @@ const FOLK={ // eye: width, height, tilt, iris size. head: depth, height, width
   q:{skin:'#d09a70',hair:'#1e1817',eyes:'#3a2519',style:'spike',num:17},
   ref:{skin:'#c98d62',hair:'#4a4a50',eyes:'#5a4a44',style:'buzz',num:0},
   boss:{skin:'#e0ac86',hair:'#54504e',eyes:'#4d6a7a',style:'swept',num:0,brow:10,eye:[1,.86,0,.95],head:[1,1.02,1.04]},
-  boss2:{skin:'#a86e4a',hair:'#2a2422',eyes:'#4a3324',style:'buzz',num:0,brow:11,eye:[1,.84,.03,.95],head:[1.02,1.03,1.05]}
+  boss2:{skin:'#a86e4a',hair:'#2a2422',eyes:'#4a3324',style:'buzz',num:0,brow:11,eye:[1,.84,.03,.95],head:[1.02,1.03,1.05]},
+  ref2:{skin:'#a86e4a',hair:'#1e1817',eyes:'#3a2519',style:'tudung',num:0,lash:1,brow:6,eye:[1,1,.04,1],head:[.98,.98,.96]},
+  line1:{skin:'#e0ac86',hair:'#1e1a1c',eyes:'#4a3324',style:'neat',num:0,extra:'glasses',eye:[1,.9,.02,.95],head:[1,1,1]},
+  line2:{skin:'#754630',hair:'#201517',eyes:'#4a2f20',style:'buzz',num:0,brow:10,eye:[1,.9,0,.95],head:[1.02,1.02,1.03]}
 };
 const looks=p=>isLibero(p)?(p.side?'c':'ivy'):inPlace(p);
 const batch={};
@@ -229,7 +232,7 @@ const shoePaint=()=>paper(1024,1024,c=>{
 },{flipY:false,anisotropy:2});
 const faceOn={};
 function buildPeople(){
-  const N=22,make=(name,g,n,line,look=CLOTH,mode='',mat={},cast=false)=>{const m=new THREE.InstancedMesh(g,cel(mat,{...look,mode}),n*N),extra=q=>{const o=new THREE.InstancedMesh(g,q,n*N);o.instanceMatrix=m.instanceMatrix;return o};m.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(n*N*3),3);m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.layers.enable(1);
+  const N=34,make=(name,g,n,line,look=CLOTH,mode='',mat={},cast=false)=>{const m=new THREE.InstancedMesh(g,cel(mat,{...look,mode}),n*N),extra=q=>{const o=new THREE.InstancedMesh(g,q,n*N);o.instanceMatrix=m.instanceMatrix;return o};m.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(n*N*3),3);m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.layers.enable(1);
     const b=batch[name]={m,o:line?extra(ink(line,undefined,mode)):null,c:cast?extra(cast2(mode)):null,i:0,skin:look.kind===1};if(b.c)b.c.layers.set(2);b.m.layers.enable(4);b.o?.layers.enable(4);for(const q of [b.m,b.o,b.c])if(q){q.frustumCulled=false;scene.add(q)}}; // the thing itself, its outline, and what the lamps see of it
   const shoe=shoeGeo(),paint=shoePaint();make('shoe',shoe,2,0,{kind:0,shoe:true},'',{map:paint},true);make('rshoe',shoe,2,0,{kind:0,shoe:'dyed'},'',{map:paint},true);
   make('head',bend(new THREE.SphereGeometry(1,40,36),v=>{const a=Math.atan2(v.z,v.x),n=a-.58*Math.sin(a),r=Math.hypot(v.x,v.z);headShape(v.set(r*Math.cos(n),v.y,r*Math.sin(n)))},.7),1,.35,HEAD,'',{},true);

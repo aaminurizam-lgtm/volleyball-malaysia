@@ -102,6 +102,27 @@ function pose(o,t,st){
     if(o.sign==='touch')return go([22,s+6,-26],[24,s+14,-22+q*9],[.1,-1,-.6],[0,-.3,1]);
     if(o.sign==='time')return go([29,s-24,-3],[27,s-7,4],[.1,-1,-.6],[0,.1,1]);
     if(o.sign==='sub')return go([25+q*6,s-20+Math.cos(t*9)*9,6],[25-q*6,s-20-Math.cos(t*9)*9,-6],[-.1,-.7,-1],[-.1,-.7,1]);
+    // a referee: the whistle, and what went wrong
+    if(o.sign==='blow'){st.atR='specs';return go([7,s-38,-27],[16,s+16,4],undefined,[0,-.9,.8])}
+    if(o.sign==='net')return o.side?go([30,s-24,-30],hang(1),[-.2,-1,-.4]):go(hang(-1),[30,s-24,30],undefined,[-.2,-1,.4]);
+    if(o.sign==='late')return go([18,s+24,-20],[18,s+24,20],[.2,-1,-.7],[.2,-1,.7]);
+    if(o.sign==='three')return go(hang(-1),[22,s+26,15],undefined,[.2,-1,.6]);
+    if(o.sign==='warn'){st.fist=true;return go([-7,s-46,-14],[14,s+34,17],[-.1,-.9,-.7],[.1,-.9,.9])}
+    // a line judge with the flag in the right hand
+    if(o.sign==='flag'){st.fist=true;const a=ease((o.u||0)/.2);return go([-7,s-46,-14],[lerp(12,26,a),lerp(s-46,s-40,a),lerp(24,16,a)],[-1,-.3,-.8],[-1,-.2,.5])}
+    if(o.sign==='flagrest'){st.fist=true;return go(hang(-1),[7,s-47,23],undefined,[-1,-.1,.5])}
+    if(o.sign==='flagup'){st.fist=true;const w=Math.sin(t*16)*3*(1-ease(((o.u||0)-.7)/.3));return go([-7,s-46,-14],[7,s+47,16+w],[-1,-.3,-.8],[.2,-.5,1])}
+    if(o.sign==='flagtop')return go([20,s+19,2],[20,s-3,7],[.1,-.8,-1],[-.2,-1,.7]);
+    // a coach
+    if(o.sign==='clap'){const q=3+8*Math.abs(Math.sin(t*8.5));return go([28,s-9,-q],[28,s-9,q],[-.2,-1,-.9],[-.2,-1,.9])}
+    if(o.sign==='fist'){st.fist=true;const k=Math.abs(Math.sin(t*6.5));return go([12,s-28,-22],[24+k*4,lerp(s-26,s+12,k),15],[-.6,-.8,-.7],[-.2,-1,.6],k*1.5)}
+    if(o.sign==='up'){st.fist=true;const k=Math.abs(Math.sin(t*7))*5;return['signup',P([0,h+k,0],[-3,s+k,0],5,0,[6,3+k*.7,-14],[-3,3+k*.7,14],[7,s+45+k,-26],[7,s+45+k,26],[.1,-.4,-1],[.1,-.4,1])]}
+    if(o.sign==='head'){st.atL=st.atR='head';return['signhead',P([0,h,1],[3,s-2,0],-2,0,[5,3,-13],[-2,3,13],[5,s+31,-12],[5,s+31,12],[.1,-.1,-1],[.1,-.1,1])]}
+    if(o.sign==='why'){const k=Math.sin(t*5)*2.5;return go([22,s-20+k,-37],[22,s-20+k,37],[-.5,-1,-.4],[-.5,-1,.4])}
+    if(o.sign==='lean')return['signlean',P([-15,68,0],[10,106+breath*.5,0],4,0,[3,3,-17],[1,3,17],[13,57,-17],[11,57,17],[-.2,.2,-1],[-.2,.2,1])];
+    if(o.sign==='show'){const k=Math.sin(t*4.2)*4;return go([10,s-30,-20],[46,s-2+k,12],[-.7,-.8,-.6],[-.2,-1,.5],.6)}
+    if(o.sign==='call')return go([16,s+12,-11],[16,s+12,11],[.1,-.9,-1],[.1,-.9,1]);
+    if(o.sign==='pray')return go([20,s-4,-2],[20,s-4,2],[-.1,-1,-.9],[-.1,-1,.9]);
     if(o.sign==='end')return go([16,s-15,13],[18,s-12,-13],[-.1,-.8,-1],[-.1,-.8,1]);
     if(o.sign==='talk'){const k=Math.sin(t*2.7),m=Math.sin(t*1.9+1);return go([27,s-29+m*7,-15-m*4],[31,s-24+k*9,14+k*5],[-.5,-.8,-.7],[-.5,-.8,.7],k)}
     const reach=[lerp(6,34,a),s+lerp(0,6,a),lerp(64,-6,a)];return o.side?go([reach[0],reach[1],-reach[2]],hang(1),[0,-1,-.4]):go(hang(-1),reach,undefined,[0,-1,.4])} // go ahead and serve

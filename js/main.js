@@ -67,12 +67,15 @@ function react(k,d){ // what you see and hear of it
   else if(k==='floor'&&M.super){snd.floor();snd.floor();shake=1;impact({...at,y:14},210);for(let i=0;i<3;i++)burst({...at,y:5+i*6},['#fffdf5',(M.super.side?FOE:KIT).trim,'#ffe35c'][i],16,420+i*140,6)}
   else if(k==='net'){snd.net();if(d.v)pokeNet(d.v,d.y,d.z,d.dir)}else if(k==='floor'){snd.floor();burst({...at,y:5},'#ffd9b0',16,260,3.5)}
   else if(k==='jump'){snd.squeak(d.p,.05);if(mine&&me.slow&&clock-me.slow<.4)timing(clock-me.slow,.03,.25);if(mine)me.slow=0}else if(k==='land'){if(mine)me.downAt=clock;if(d.p){snd.step(d.p,mine?.3:.14);if(Math.random()<.4)snd.squeak(d.p,.04)}}else if(k==='swing'){if(mine)snd.swish()}
-  else if(k==='ready'){if(M.mode==='play'&&M.phase==='serve')snd.whistle(true);
+  else if(k==='go'){goAt=clock;if(M.mode==='play')snd.whistle(true)}
+  else if(k==='delay'){extra={sign:'warn',side:d.side,at:clock};snd.whistle();card('warn',d.side,'Delay warning','Serve within 8 seconds. Next time it costs the point',3)}
+  else if(k==='libero'){if(M.mode==='play'&&(!d.p.side||split())&&!(d.p===me)){const a=FOLK[d.in],b=FOLK[d.out],on=d.in===liberoOf(d.p.side);card('lib',0,on?'Libero in':'Libero out',`${a.num} ${a.name} for ${b.num} ${b.name}`,2.6)}}
+  else if(k==='ready'){
     
     if(M.mode==='play'&&M.lives!=null&&T.length){const n=M.score[0]/5|0;if(n>M.wave){M.wave=n;dress(myTeam(),other(myTeam(),FOE.key));call(FOE.name,0,'A new team steps on court')}T[1].ai=brain(LEVELS,Math.min(2,M.score[0]/9),FOE.key)}score()}
   else if(k==='point'){Voice.on(k,d);
     if(M.mode==='sim')return;if(M.mode==='target')return ringScore();const us=d.side===0||split();snd.whistle();const v=M.mode!=='play'?.5:M.done?1.25:clamp(.65+M.rally*.03+(d.yours?.2:0),.6,1.15);us?snd.cheer(v):snd.groan(v);const cut=M.mode==='play'&&!d.combo?.up&&Cut.point(d);if(M.mode==='play')rule(d);
-    if(cut){$('call').className='';$('note').textContent=''}else if(split())call(`Point ${(d.side?FOE:KIT).name}`,0,d.what==='out'?'It landed out':d.what==='ace'?'Ace serve':M.rally>9?`${M.rally} touches in that rally`:'');else if(d.combo&&us)call(d.combo.up?'Teamwork up!':'Combo point!',0,`${Combo.names(d.combo).join(' + ')}: ${d.combo.name}`);else call(us?(d.yours?{kill:'Winner!',ace:'Ace!',block:'Stuffed!',tool:'Off the block!'}[d.what]||'Your point':'Point!'):'Their point',!us,d.what==='tool'?(d.yours?'Out off their hands. Your point':`${called(d.by)} used the block`):d.what==='out'?(us?'They hit it out':'It landed out'):d.what==='ace'&&!us?'Ace serve':M.rally>9?`${M.rally} touches in that rally`:M.by&&!d.yours&&['kill','ace','block'].includes(d.what)?`${called(M.by)}, number ${FOLK[looks(M.by)].num}`:'');score()}
+    if(cut){$('call').className='';$('note').textContent=''}else if(split())call(`Point ${(d.side?FOE:KIT).name}`,0,d.what==='out'?'It landed out':d.what==='ace'?'Ace serve':M.rally>9?`${M.rally} touches in that rally`:'');else if(d.combo&&us)call(d.combo.up?'Teamwork up!':'Combo point!',0,`${Combo.names(d.combo).join(' + ')}: ${d.combo.name}`);else call(us?(d.yours?{kill:'Winner!',ace:'Ace!',block:'Stuffed!',tool:'Off the block!'}[d.what]||'Your point':'Point!'):'Their point',!us,d.what==='late'?(us?'They took too long to serve':'More than 8 seconds to serve'):d.what==='tool'?(d.yours?'Out off their hands. Your point':`${called(d.by)} used the block`):d.what==='out'?(us?'They hit it out':'It landed out'):d.what==='ace'&&!us?'Ace serve':M.rally>9?`${M.rally} touches in that rally`:M.by&&!d.yours&&['kill','ace','block'].includes(d.what)?`${called(M.by)}, number ${FOLK[looks(M.by)].num}`:'');score()}
   else if(k==='timeout'){M.caller=d.side;snd.whistle(true);call('Timeout',!!d.side,(d.side?FOE:KIT).name);if(screen==='play'||screen==='bench'){show('bench');snapCam()}}
   else if(k==='resume'){if(screen==='bench'){show('play');snapCam()}}
   else if(k==='sub'){subAt=clock;if(M.mode==='play'){const a=FOLK[d.in],b=FOLK[d.out];card('sub',0,`${(d.p.side?FOE:KIT).name} substitution`,`${a.num} ${a.name} for ${b.num} ${b.name}`,3.2)}}
@@ -117,7 +120,8 @@ function aimShot(tip){ // where a spike goes: up is deep, down is short, sideway
   return{d:clamp(d,130,600),z:f*clamp(z,-285,285),tip,roll:false};
 }
 const tipping=()=>ctl.down&&!ctl.key&&aimVec()[1]<-.72;
-function press(key){if(!playing())return;ctl.down=true;ctl.key=!!key;ctl.t=performance.now();ctl.air=me.y>0;if(M.net===2){ctl.skip=false;Net.send({t:'p',k:+!!key});return}if(key&&M.phase==='rally'&&!me.y&&(me.task==='attack'||me.task==='block'||me.task==='fake')){if(me.task==='attack')leap(me);else ctl.jump=.14;ctl.skip=true}else ctl.skip=false}
+function press(key){if(!playing())return;if(coachCam()&&M.net!==2)M.more=0; // a tap skips the coach
+  ctl.down=true;ctl.key=!!key;ctl.t=performance.now();ctl.air=me.y>0;if(M.net===2){ctl.skip=false;Net.send({t:'p',k:+!!key});return}if(key&&M.phase==='rally'&&!me.y&&(me.task==='attack'||me.task==='block'||me.task==='fake')){if(me.task==='attack')leap(me);else ctl.jump=.14;ctl.skip=true}else ctl.skip=false}
 function release(soft){
   if(!ctl.down)return;const [r,u]=vec(),len=ctl.key?Math.hypot(r,u):Math.hypot(ctl.x-ctl.x0,ctl.y-ctl.y0)/Math.min(innerWidth,innerHeight),quick=performance.now()-ctl.t<330,flick=ctl.key?len>.5:len>.045;
   if(M.net===2){if(playing())Net.letGo({r,u,flick,hard:!ctl.key&&quick&&len>.13,soft});ctl.down=false;return}
@@ -230,7 +234,7 @@ function show(s,quiet){
 const restoreRole=()=>{if(homeView){cfg.view=homeView;homeView=0;lens(false)}if(homeRole){if(inCareer&&homeRole!==cfg.role)worn='';cfg.role=homeRole;homeRole=''}drill='';lesson=null};
 function demo(){if(M.mode==='sim'&&T.length)return;if(M.net)Net.over();M.mode='sim';M.duo=false;Two.hide();M.done=false;M.len=15;if(!KIT.kit)dress(myTeam(),other(myTeam()));newMatch({lvl:1})}
 function start(keep){
-  Parade.stop();verdict=null;$('umpire').hidden=true;restoreRole();if(M.net)Net.over();if(keep?.game)cfg.game=keep.game;inCareer=cfg.game==='career';Voice.met=Voice.told=false;Replay.clips=[];Best.done=null;ready4();if(keep?.foe&&TEAMS[keep.foe])dress(myTeam(),keep.foe);M.duo=cfg.game==='duo';$('hud').toggleAttribute('data-duo',M.duo);$('two').hidden=!M.duo;if(M.duo){homeView=cfg.view;cfg.view=2}else Two.hide();if(aiming())return startTargets();prime();
+  Parade.stop();verdict=extra=null;youWas='';goAt=-9;$('umpire').hidden=true;restoreRole();if(M.net)Net.over();if(keep?.game)cfg.game=keep.game;inCareer=cfg.game==='career';Voice.met=Voice.told=false;Replay.clips=[];Best.done=null;ready4();if(keep?.foe&&TEAMS[keep.foe])dress(myTeam(),keep.foe);M.duo=cfg.game==='duo';$('hud').toggleAttribute('data-duo',M.duo);$('two').hidden=!M.duo;if(M.duo){homeView=cfg.view;cfg.view=2}else Two.hide();if(aiming())return startTargets();prime();
   const g=cfg.game,from=cfg.dist==='short'&&g!=='lives'?10:0;Replay.clear();M.mode='play';M.secs=0;M.done=false;M.len=cfg.dist==='25'&&g!=='lives'?25:15;if(keep?.len)M.len=keep.len;M.gifts=inCareer?careerGifts():null;$('note').textContent='';$('call').className='';
   newMatch({lvl:g==='cup'?CUPLVL[cfg.lvl][cfg.cup.r]:g==='career'?careerLvl():g==='lives'?0:M.duo?1:cfg.lvl,us:KIT.key,them:FOE.key,keep:{wave:keep?keep.score[0]/5|0:0,...keep||{score:[from,from],lives:g==='lives'?3:null}},rot:keep&&keep.rot});if(M.duo)Two.begin();show('play');score();snapCam();
 }
@@ -342,7 +346,7 @@ function aimCamera(dt){
     camera.position.copy(eye);camera.lookAt(look);snap=row!=='own';return;
   }
   camera.clearViewOffset();lens(false);const back=[265,345,415][cfg.wide],third=cfg.view===3,serving=M.phase==='serve',sv=server();
-  if(walking()){walkCamera(dt);return}if(cfg.view===2){tvCamera(dt);return}
+  if(coachCam()){coachCamera();return}if(walking()){walkCamera(dt);return}if(cfg.view===2){tvCamera(dt);return}
   let tx=ball.x,ty=ball.y,tz=ball.z;const air=me.y>0;
   if(serving){tx=300;ty=sv===me?(M.toss?ball.y+20:190):170;tz=sv===me?M.aimZ*.5:me.z*.35+(sv.side?sv.z*.3:0);if(sv!==me&&sv.side){tx=HALF;ty=150;tz=sv.z*.7}}
   else if(M.phase==='point'){tx=lerp(ball.x,260,.6);tz=ball.z*.5;ty=150}
@@ -457,7 +461,7 @@ function marks(){
 }
 const sweet=()=>(M.jump?[.52,.84]:[.48,.88]).map(v=>.7+(v-.7)/(1-.25*gift('serve'))); // the yellow part of the serve bar
 const vis=(id,on)=>{const s=$(id).style,v=on?'visible':'hidden';if(s.visibility!==v)s.visibility=v};
-let cueWas='';
+let cueWas='',youWas='';
 function stick0(id){const th=ctl.down&&!ctl.key;vis(id,th);if(th){const [r,u]=vec();$(id).style.transform=`translate(${ctl.x0}px,${ctl.y0}px)`;$(id).firstElementChild.style.transform=`translate(${r*50}px,${-u*50}px)`}}
 function overlay(dt){
   if(screen!=='play'||!me)return;noteT-=dt;if(noteT<0&&$('note').textContent)$('note').textContent='';if((hintT-=dt)<0&&$('timing').className)$('timing').className='';lessonTick();
@@ -470,6 +474,8 @@ function overlay(dt){
     else if(p.task==='set'){tt=p.hitIn;now=tt<.35;text=p.t.want?`Setting to ${called(p.t.want)}, ${FOLK[looks(p.t.want)].num}`:front(p)?(key?'Arrow and Space to set, E to tip it over':'Flick to set, tap to tip it over'):key?'Arrow and Space to set':'Flick to a teammate'}
     else if(p.task==='block'&&p.hitIn<1.5&&!p.y){const at=T[1].as||T[1].hitter;now=!!at&&at.y>12;tt=p.hitIn;text=now?(key?'Jump!':'Let go to block!'):key?'Line up, Space to block':'Hold and line up your block'}}
   const both=split()&&Two.overlay(dt);if(both){p=both.p;now=both.now;tt=both.tt;text=''}
+  if(M.left>0&&M.phase==='serve'&&hand(server())&&!M.toss){text=`Serve now! ${M.left}`;now=true}
+  document.body.classList.toggle('coachcut',coachCam());{const l=looks(me);if(l!==youWas){if(youWas&&M.mode==='play'&&!split()&&M.phase==='serve'){call(`You play ${FOLK[l].name}`,0,l===liberoOf(0)?'The libero is back on court':cfg.role==='L'?'The libero may not serve, and comes back when this serve ends':'Back at the net');snapCam()}youWas=l}}
   if(text+now!==cueWas){cueWas=text+now;$('cue').textContent=text;$('cue').className=now?'now':''}
   duoButton();soulBar();if(((cardT-=dt)<0||$('umpire').className==='rule'&&(M.phase==='serve'||M.phase==='rally'))&&!$('umpire').hidden)$('umpire').hidden=true;{const c=tense()&&M.phase!=='point'?'tense':'';if($('hud').className!==c)$('hud').className=c}{const c=canBench()&&!M.charging&&(M.phase!=='point'||M.t>1.4)?'lit':'';if($('plays').className!==c)$('plays').className=c}
   $('map').style.opacity=M.phase==='serve'||M.phase==='point'?1:0;vis('meter',!split()&&serveMine&&M.ready&&!M.toss);vis('srv',!split()&&serveMine&&!M.charging&&!M.toss);if(serveMine){const t=M.jump?'Jump serve':'Float serve';if($('srvname').dataset.v!==t){$('srvname').dataset.v=t;$('srvname').textContent=t}const [a,b]=sweet(),g=`${a*100|0}% ${b*100|0}%`;if($('meter').dataset.g!==g){const m=$('meter');m.dataset.g=g;m.style.setProperty('--a',a*100+'%');m.style.setProperty('--z',b*100+'%')}}if(serveMine)$('meter').firstElementChild.style.left=M.charge*100+'%';

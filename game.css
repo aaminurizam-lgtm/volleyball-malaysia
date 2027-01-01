@@ -216,3 +216,6 @@ html[lang=ms] .opt>span{flex-basis:78px}
 #netnote{position:absolute;left:50%;top:34%;transform:translate(-50%,-50%);margin:0;max-width:calc(100% - 48px);width:max-content;background:var(--paper);color:var(--ink);font-weight:900;font-size:18px;border-radius:9px;padding:12px 18px;text-align:center}#netnote[hidden]{display:none}
 body[data-net] :is(#plays,#swap,#swap2),body[data-net="2"] #paused [data-go="play"]{display:none!important}
 @media(max-height:480px){#netshow{font-size:46px}#netteams b{font-size:20px}}
+
+/* While the camera is on a coach the face stays clear */
+.coachcut #plays,.coachcut #call,.coachcut #note,.coachcut #cue{visibility:hidden}
