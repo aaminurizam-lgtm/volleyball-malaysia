@@ -22,7 +22,7 @@ const Best={on:false,t:0,LEN:6.4,CUT:3.1,done:null,
     const pose=dt=>{const base={x:X,y:0,z:0,face,look:m.look,size:sizeOf(m.look),...wear(kit),shoes:'#f1f1f0',id:'mvp1',dt,t:clock+this.t,seed:1,low:0,wet:.6,headAt:head};
       if(shot){drawPerson({...base,way:wayOf(m.look),calm:0,joy:q,star:true,cheer:true});this.up=0;return}
       if(still0)this.move=this.to-.03;const a=Card.act(this.act,this.move);this.move=Math.min(this.to,this.move+dt*(this.move<this.from?.42:.085));drawPerson({...base,x:X+a.f*Math.cos(face),y:a.y,show:true,...a.p});this.up=a.y};
-    if(this.fresh){const k=this.move;for(let i=0;i<this.fresh;i++){this.move=k;beginPeople();pose(.016)}this.move=k;this.fresh=0}beginPeople();pose(still0?.0001:Math.min(.034,real));endPeople();
+    HU.force=1;if(this.fresh){const k=this.move;for(let i=0;i<this.fresh;i++){this.move=k;beginPeople();pose(.016)}this.move=k;this.fresh=0}beginPeople();pose(still0?.0001:Math.min(.034,real));endPeople();HU.force=null;
     const f=Cut.cam,span=(shot?(tall?104:92):this.act==='block'||this.act==='spike'||this.act==='serve'?(tall?196:172):tall?170:150)*(1-.05*Math.min(1,(shot?q:this.t)/3)),yaw=e>0?(shot?.3:.62):Math.PI-(shot?.3:.62);f.fov=22;f.aspect=A;const d=span/2/Math.tan(f.fov*Math.PI/360)*(tall?1.55:1);
     if(shot){this.hy=this.hy||head.y;this.hy+=(head.y-this.hy)*Math.min(1,real*6)}else this.hy=head.y;const y=shot?this.hy-14:this.hy-span*.27;
     f.position.set(head.x+Math.cos(yaw)*d,y+(shot?4:-span*.10),head.z+Math.sin(yaw)*d);f.lookAt(head.x,y,head.z);f.setViewOffset(W,H,tall?0:e*W*.20,tall?H*.15:0,W,H);f.updateProjectionMatrix();f.updateMatrixWorld();

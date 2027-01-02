@@ -19,7 +19,7 @@ function drawHead(H,o,st,mode,lag){
     hd=H.ph.clone().addScaledVector(hu,(ey.y-H.rest[5].y)*K+z*.10).addScaledVector(hf,(ey.z-H.rest[5].z)*K-z*.72);
   const ft=(o.t||0)+(o.seed||0),mood=MOODS(o,mode,ft),jaw=st.jaw=(st.jaw||0)+((mood==='roar'?1:mood==='shout'?.65:0)-(st.jaw||0))*(1-Math.exp(-Math.min(.05,o.dt||.016)*22)),kl=ky*1.03*(1+.06*jaw);hd.addScaledVector(hu,-z*.03*jaw);o.headAt?.copy(hd); // a shout drops the jaw
   _m.makeBasis(hf.clone().multiplyScalar(z*kx),hu.clone().multiplyScalar(z*kl),hr.clone().multiplyScalar(z*kz*.95)).setPosition(hd);put('head',_m,k.skin);
-  const f=faceOn[o.look],t=ft,dt=Math.min(.05,o.dt||.016),e=st.eyes||(st.eyes={x:0,y:0,wait:1+Math.random()*3});f.visible=true;f.matrix.copy(_m);f.material=faceMat(o.look);
+  const f=faceOn[o.look],t=ft,dt=Math.min(.05,o.dt||.016),e=st.eyes||(st.eyes={x:0,y:0,wait:1+Math.random()*3});f.visible=true;f.geometry=faceSheets[f.userData.step=sizeStep(HU.px)];f.matrix.copy(_m);f.material=faceMat(o.look);
   // the eyes reach the ball before the head does; at rest they wander a little. Blinks come at uneven times
   const g=1-Math.exp(-dt*18),idle=o.calm?Math.sin(t*.9)*Math.sin(t*.37)*2.4:0;e.x+=(clamp(-(st.gy||0)*17+idle,-8,8)-e.x)*g;e.y+=(clamp(-(st.gp||0)*12,-4.5,4.5)-e.y)*g;f.material.userData.gaze.set(e.x,e.y);
   e.wait-=dt;if(e.wait<-.12)e.wait=1.5+Math.random()*3.5;f.material.map=facePic(o.look,e.wait<0&&/calm|grit|cool|firm|smile|beam|pout/.test(mood)?'blink':mood);

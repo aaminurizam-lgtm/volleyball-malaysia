@@ -181,11 +181,13 @@ for(const n of ['pointerup','pointercancel'])onPad(n,e=>{if(ctl.down&&!ctl.key&&
 pad.addEventListener('contextmenu',e=>e.preventDefault());
 $('bask').addEventListener('click',()=>{wake();ask(0);$('bask').hidden=true;$('bask').blur()});$('replay').addEventListener('click',e=>{wake();Replay.skip(e.target.id==='skip')});$('mvp').addEventListener('click',e=>{wake();Best.next(e.target.id==='mskip')});$('best').addEventListener('click',e=>{if(e.target.id!=='rewatch')return;wake();show('play');if(!Best.begin(true))show('end',true)});$('parade').addEventListener('click',()=>{wake();Parade.skip()});
 const drop=()=>{for(const k in keys)keys[k]=0;ctl.down=false;if(!me?.side)Two.reset()};
-addEventListener('blur',()=>{drop();if(screen==='play')show('paused')});document.addEventListener('visibilitychange',()=>{if(document.hidden&&screen==='play')show('paused')});
+addEventListener('blur',()=>{drop();if(screen==='play'&&!touchy)setTimeout(()=>{if(screen==='play'&&!touchy&&!document.hasFocus())show('paused')},600)}); // with a keyboard, a click beside the game stops it. On a phone only leaving the page does
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&screen==='play')show('paused')});
 
 /* ---------- Screens ---------- */
 /* Automatic graphics: it starts sharp, and gives up what shows least until your phone keeps up. What it learns is kept for next time */
 const TIERS=[{r:2},{r:1.5,save:1},{r:1.5,save:1,dull:1},{r:1.25,save:1,dull:1,matt:1},{r:1.1,plain:1},{r:.85,plain:1}];
+const least=()=>touchy?1:0; // phones start one step down: as sharp to the eye, and cooler in the hand
 let tier=0,capped=false,speedAt=[],lap=[],late=0,fps=0;
 const best=()=>Math.min(devicePixelRatio||1,cfg.light?1:2,TIERS[tier].r);
 function setTier(n){tier=clamp(n,0,TIERS.length-1);const t=TIERS[tier];saver=!!t.save;mirrorOn=!t.matt;glowOn=!t.dull;setLight();if(t.plain)plainFloor();else if(t.matt)uGloss.value=0;ratio=best();fit()}
@@ -193,11 +195,11 @@ function watchSpeed(ms){ // ms: the time since the last picture
   if(ms>250||document.hidden){lap=[];return}lap.push(ms);if(lap.length<45)return;
   const l=lap.sort((a,b)=>a-b).slice(0,40),avg=l.reduce((a,b)=>a+b,0)/40;lap=[];fps=Math.round(1000/avg);if(screen==='paused')showSpeed();
   if(cfg.gfx!=='auto'||capped||tier===TIERS.length-1)return;if(avg<19.5){late=0;return}if(++late<2&&avg<45)return;late=0;
-  speedAt[tier]=avg;const from=speedAt.findIndex(Boolean);if(tier-from>=2&&avg>speedAt[from]*.94){capped=true;setTier(from);cfg.tier=from;save();return} // it is no faster for it, as when a phone saves battery: put the good picture back
-  setTier(tier+(avg>60?2:1));cfg.tier=tier;save();
+  speedAt[tier]=avg;const from=speedAt.findIndex(Boolean);if(tier-from>=2&&avg>speedAt[from]*.94&&avg>30&&avg<37){capped=true;setTier(from);cfg.tier=from;save();return} // it is no faster for it, as when a phone saves battery: put the good picture back
+  setTier(tier+(avg>45?2:1));cfg.tier=tier;save();
 }
 function showSpeed(){$('speed').textContent=fps?`Running at ${fps} pictures a second${fps>=50?', smooth':fps>=30?', a little slow':', slow'}.`:''}
-function graphics(){cfg.gfx={auto:'full',full:'light',light:'auto'}[cfg.gfx];cfg.light=cfg.gfx==='light';cfg.tier=0;capped=false;speedAt=[];lap=[];late=0;setTier(0);save();label()}
+function graphics(){cfg.gfx={auto:'full',full:'light',light:'auto'}[cfg.gfx];cfg.light=cfg.gfx==='light';cfg.tier=0;capped=false;speedAt=[];lap=[];late=0;setTier(cfg.gfx==='auto'?least():0);save();label()}
 function mute(){cfg.mute=!cfg.mute;if(cfg.mute)Voice.hush();save();label()}
 function label(){
   for(const b of ['blang','blang2'])$(b).textContent=cfg.lang==='ms'?'Bahasa: Melayu':'Language: English';
@@ -233,7 +235,7 @@ function show(s,quiet){
   if(s==='team'){if(pickFor){if(!cfg.foe||cfg.foe===cfg.team||group(cfg.foe)!==group(cfg.team))cfg.foe=other(cfg.team)}else if(!cfg.team)cfg.team='sgr'}
   if(s==='career'&&screen!=='story'&&cfg.career){ready4();const k=Story.due();if(k)return Story.play(k,()=>show('career'))}
   if(s==='intro'||s==='career'||s==='story'||s==='team'&&pickFor)ready4();else if(s==='team'||s==='pick'||s==='squad')dress(myTeam(),FOE.key&&FOE.key!==myTeam()?FOE.key:other(myTeam()));
-  screen=s;scenery();M.paused=s==='paused'||s==='help'&&backTo==='paused'||s==='bench'&&M.phase!=='timeout';if(s!=='play'&&s!=='paused'&&s!=='help')Parade.stop();drop();
+  screen=s;if(!/^(play|paused|help|bench)$/.test(s)&&typeof Kept!=='undefined')Kept.drop();if(typeof Awake!=='undefined')s==='play'?Awake.on():Awake.off();scenery();M.paused=s==='paused'||s==='help'&&backTo==='paused'||s==='bench'&&M.phase!=='timeout';if(s!=='play'&&s!=='paused'&&s!=='help')Parade.stop();drop();
   document.querySelectorAll('#screens section').forEach(e=>e.hidden=e.id!==s);if(s!=='play'&&s!=='paused'&&s!=='help')Replay.clear();if(s!=='play'&&s!=='paused')Cut.stop();$('hud').hidden=s!=='play'||Replay.on||Parade.on||Best.on;$('parade').hidden=s!=='play'||!Parade.on;$('replay').hidden=s!=='play'||!Replay.on;
   if(typeof Net!=='undefined')Net.seen(s);if(s==='end'&&!quiet)ending();$('mvp').hidden=s!=='play'||!Best.on;if(s!=='play'&&s!=='paused')Best.stop();label();document.activeElement?.blur();
 }
@@ -244,7 +246,10 @@ function start(keep){
   const g=cfg.game,from=cfg.dist==='short'&&g!=='lives'?10:0;Replay.clear();M.mode='play';M.secs=0;M.done=false;M.len=cfg.dist==='25'&&g!=='lives'?25:15;if(keep?.len)M.len=keep.len;M.gifts=inCareer?careerGifts():null;$('note').textContent='';$('call').className='';
   newMatch({lvl:g==='cup'?CUPLVL[cfg.lvl][cfg.cup.r]:g==='career'?careerLvl():g==='lives'?0:M.duo?1:cfg.lvl,us:KIT.key,them:FOE.key,keep:{wave:keep?keep.score[0]/5|0:0,...keep||{score:[from,from],lives:g==='lives'?3:null}},rot:keep&&keep.rot});if(M.duo)Two.begin();show('play');score();snapCam();
 }
-function prime(){if(!prime[cfg.light]){prime[cfg.light]=1;renderer.compile(scene,camera);renderer.compile(armScene,armCam)}} // get every material ready now, so nothing stutters the first time it appears
+function prime(){if(!prime[cfg.light]){prime[cfg.light]=1;renderer.compile(scene,camera);renderer.compile(armScene,armCam);if(!Cut.cam&&cfg.cuts!==false)Cut.build();
+  // draw every hidden thing once in a corner of two dots: some phones only finish a material when it is first drawn, and that is a freeze in the middle of a rally
+  beginPeople();const was=[],halls=new Set([...stage,...Object.values(faceOn),...Object.values(HU.who).flatMap(h=>[h.mesh,h.cast,h.line])]);for(const o of scene.children)if(!halls.has(o))o.traverse(m=>{if(!(m.isMesh||m.isSprite||m.isPoints||m.isLine)||!m.material)return;was.push([m,m.visible,m.frustumCulled,m.count]);m.visible=true;m.frustumCulled=false;if(m.isInstancedMesh&&!m.count)m.count=1});
+  renderer.setScissor(0,0,2,2);renderer.setScissorTest(true);try{renderer.render(scene,camera);if(Cut.cam)renderer.render(scene,Cut.cam)}finally{renderer.setScissorTest(false);for(const [m,v,f,n] of was){m.visible=v;m.frustumCulled=f;if(m.isInstancedMesh)m.count=n}}}} // get every material ready now, so nothing stutters the first time it appears
 function startTargets(){prime();
   if(!homeRole)homeRole=cfg.role;if(/spikes|blocks/.test(aimKind())&&!['O','P','M'].includes(cfg.role)){cfg.role='O';if(inCareer){worn='';dress(KIT.key,FOE.key)}}
   goal={of:train?5:10,n:0,s:0,h:[0,0,0,0]};M.mode='target';M.done=false;$('note').textContent='';$('call').className='';newMatch({lvl:0,us:KIT.key,them:FOE.key});show('play');pickMe();nextBall();snapCam();
@@ -531,7 +536,7 @@ function frame(now){
   let dt=0;if(M.net===2){if(!M.paused&&screen!=='end')dt=Net.follow(real)}else if(!M.paused&&screen!=='end'&&!(M.net&&Net.wait)){pace+=(tempo()-pace)*(1-Math.exp(-real*14));dt=Cut.held()?0:real*pace*(punch>0?.1:1);punch-=real;acc+=dt;while(acc>=DT&&!Cut.held()){drive();if(M.duo)Two.turn(drive);step(DT);acc-=DT;turnBall()}if(Cut.held())acc=0}
   if(screen==='play'&&M.mode==='play'){const a=M.secs|0;M.secs=(M.secs||0)+Math.min(real,.1);if((M.secs|0)!==a||!$('clock').textContent)$('clock').textContent=`${M.secs/60|0}:${String((M.secs|0)%60).padStart(2,'0')}`}else if(M.mode!=='play'&&$('clock').textContent)$('clock').textContent='';
   shake=Math.max(0,shake-real*2.2);marks();aimCamera(real);eyeAt.value.copy(camera.position);Cut.draw(M.paused?0:real);drawFlight(dt||.0001,camera.position);speedLines(real);drawPeople(screen==='end'?real:dt||.0001);inHand();if(party&&!calm.matches&&Math.random()<real*20)burst({x:eye.x+Math.cos(yaw)*rnd(120,340)+rnd(-160,160),y:eye.y+rnd(120,220),z:eye.z+Math.sin(yaw)*200+rnd(-200,200)},[KIT.tint,KIT.trim,'#ffe35c','#fffdf5'][Math.random()*4|0],12,190,5.5);drawBits(screen==='end'?real:dt);cheerCrowd(clock,M.cheer>0&&!calm.matches);
-  drawNet(dt);warm();floorPictures();renderer.clear();renderer.render(scene,camera);
+  drawNet(dt);warm();Kept.put();floorPictures();renderer.clear();renderer.render(scene,camera);
   if(me&&cfg.view===1&&(screen==='play'||screen==='paused'||screen==='bench')&&!lineup()){const pose=armPose();drawArms(pose,dt,18,calm.matches?0:Math.sin(me.run*1.15)*Math.min(1,Math.hypot(me.vx,me.vz)/300)*2.2+Math.sin(clock*2)*.3,W/H,trueArms(pose,dt));armSkin(FOLK[looks(me)].skin,FOLK[looks(me)].gear?.arm||(FOLK[looks(me)].style==='tudung'?underOf(me.side?FOE:KIT):''));renderer.clearDepth();renderer.render(armScene,armCam);if(pose.L==='dig'&&pose.R==='dig'&&!me.y&&M.phase==='rally'&&ball.y>me.y+(me.lunge>0?8:me.mark?me.mark[1]-16:60)&&Math.hypot(ball.x-me.x,ball.z-me.z)<220)ballInFront()}
   cameraGlow();if(M.net)Net.frame(real);
   overlay(real);hearCrowd(real);hearFeet(real);
@@ -542,12 +547,22 @@ function replayFrame(real){ // the match stands still while the tape runs
   drawNet(dt);floorPictures();renderer.clear();renderer.render(scene,camera);cameraGlow();
 }
 function boot(old){
-  try{if(cfg.gfx==='auto')tier=cfg.tier;ratio=best();initWorld($('view'));setTier(tier)}catch(e){$('load').textContent='This browser could not start 3D graphics, which the game needs. Try another browser or turn on hardware acceleration.';console.error(e);return}
-  $('load').hidden=true;addEventListener('resize',fit);fit();
+  try{if(cfg.lighter!==1){cfg.lighter=1;cfg.tier=0}if(cfg.gfx==='auto')tier=Math.max(cfg.tier,least());ratio=best();initWorld($('view'));setTier(tier)}catch(e){$('load').textContent='This browser could not start 3D graphics, which the game needs. Try another browser or turn on hardware acceleration.';console.error(e);return}
+  $('load').hidden=true;addEventListener('resize',fit);fit();renderer.domElement.addEventListener('webglcontextlost',()=>{if(screen==='play')show('paused')});renderer.domElement.addEventListener('webglcontextrestored',repaint);
   if(old&&old.score){start(old);show('paused')}else show('title');requestAnimationFrame(frame);
 }
-const hot=window.claude?.hot;hot?.snapshot?.(()=>M.mode==='play'&&!M.done&&T.length?{bench:T.map(t=>({soul:t.soul||0,book:t.book,fit:t.fit,outs:t.outs,subs:t.subs,on:t.men.map(p=>p.sub)})),score:M.score,server:M.server,mine:M.mine,best:M.best,rot:T.map(t=>t.rot),game:cfg.game,foe:FOE.key,len:M.len,lives:M.lives}:{});
+const matchNow=()=>M.mode==='play'&&!M.done&&T.length?{bench:T.map(t=>({soul:t.soul||0,book:t.book,fit:t.fit,outs:t.outs,subs:t.subs,on:t.men.map(p=>p.sub)})),score:M.score,server:M.server,mine:M.mine,best:M.best,rot:T.map(t=>t.rot),game:cfg.game,foe:FOE.key,len:M.len,lives:M.lives}:{};
+const hot=window.claude?.hot;hot?.snapshot?.(matchNow);
+/* If the phone closes the page in the middle of a match, the match is there again when the page comes back. Leaving on purpose forgets it */
+const Kept={at:'',put(){if(M.net||M.mode!=='play'||M.phase!=='serve'||M.done)return;const at=M.score+'/'+M.server;if(at===this.at)return;this.at=at;try{localStorage.courtMatch=JSON.stringify({...matchNow(),kept:Date.now()})}catch(e){}},
+  drop(){if(this.at==null)return;this.at=null;try{localStorage.removeItem('courtMatch')}catch(e){}},
+  get(){try{const o=JSON.parse(localStorage.courtMatch||'null');localStorage.removeItem('courtMatch');return o&&o.score&&Date.now()-o.kept<12e5?o:null}catch(e){return null}}};
+addEventListener('pagehide',()=>Kept.drop());
+/* Keep the screen on during a match, where the browser allows it */
+const Awake={lock:null,on(){if(this.lock||!navigator.wakeLock||document.hidden)return;this.lock=1;navigator.wakeLock.request('screen').then(l=>{this.lock=l;l.addEventListener('release',()=>this.lock=null)}).catch(()=>{})},off(){if(this.lock&&this.lock.release)this.lock.release().catch(()=>{});if(this.lock!==1)this.lock=null}};
+/* The phone took the 3D away and gave it back: paint again what was not kept */
+function repaint(){for(const l in faces){for(const m in faces[l])faces[l][m].dispose();delete faces[l]}for(const l in shirtPics){shirtPics[l].t.dispose();delete shirtPics[l]}for(const k in HU.who)HU.who[k].kit='';renderer.shadowMap.needsUpdate=true;snapCam()}
 const letters='ABC0123456789'+[...new Set(Object.values(POOL).map(p=>p[0]).join('')+Object.values(cfg.squads).flatMap(q=>Object.values(q).map(p=>p.name||'')).join(''))].map(c=>c+c.toUpperCase()).join('');
 document.fonts?.load('40px Knewave').catch(()=>{}); // for the names of the special moves
 const ready=d=>Promise.race([document.fonts?Promise.all([document.fonts.load('700 40px "Barlow Condensed"',letters)]):0,new Promise(r=>setTimeout(r,1500))]).catch(()=>{}).then(()=>boot(d));
-if(hot?.ready)hot.ready(ready);else ready(hot?.data);
+const back=d=>ready(d?.score?d:Kept.get()||d);if(hot?.ready)hot.ready(back);else back(hot?.data);

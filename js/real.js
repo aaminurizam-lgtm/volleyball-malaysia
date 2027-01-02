@@ -54,7 +54,7 @@ function floorPictures(){ // drawn before the main picture
   camera.updateMatrixWorld();const p=camera.position;mirrorCam.position.set(p.x,-p.y,p.z);look.set(0,0,-1).applyQuaternion(camera.quaternion);const ly=p.y+look.y;look.add(p);look.y=-ly;mirrorCam.up.set(0,-1,0);mirrorCam.lookAt(look);
   mirrorCam.projectionMatrix.copy(camera.projectionMatrix);mirrorCam.projectionMatrix.elements[8]*=-1;mirrorCam.projectionMatrixInverse.copy(mirrorCam.projectionMatrix).invert();mirrorCam.updateMatrixWorld();mirrorCam.matrixWorldInverse.copy(mirrorCam.matrixWorld).invert();
   uMirrorAt.value.set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1).multiply(mirrorCam.projectionMatrix).multiply(mirrorCam.matrixWorldInverse);
-  scene.fog=null;renderer.setRenderTarget(mirrorRT);renderer.clear();renderer.render(scene,mirrorCam);scene.fog=fog}
+  scene.fog=null;renderer.setRenderTarget(mirrorRT);renderer.clear();mirrorModels(true);renderer.render(scene,mirrorCam);mirrorModels(false);scene.fog=fog}
   renderer.setRenderTarget(null);renderer.setClearColor(_c0,a);
 }
 function floorMat(map){
@@ -100,6 +100,7 @@ function setLight(){ // called at the start, and whenever the graphics setting c
 }
 function plainFloor(){shine=false;uGloss.value=uCast.value=0;casters.forEach(m=>m.visible=false);for(const k in batch)if(batch[k].c)batch[k].c.visible=false;ballMesh.children[0].visible=false} // a slow phone: drop the mirror and soft shadows, keep the rest
 let warmN=0;function warm(){ // paint the other expressions ahead of time, one every few frames
-  if(++warmN%5)return;if(!Cut.cam&&cfg.cuts)return Cut.build();for(const l of [...SLOTS[0].slice(0,7),...SLOTS[1].slice(0,7),...SLOTS[0].slice(7),...SLOTS[1].slice(7)])if(!FOLK[l].none)for(const mood of moodsOf(l))if(!faces[l]?.[mood]){renderer.initTexture(facePic(l,mood));return}
+  if(++warmN%5||screen==='play'&&M.phase==='rally')return;if(!Cut.cam&&cfg.cuts)return Cut.build(); // never while the ball is in play
+  for(const l of [...SLOTS[0].slice(0,7),...SLOTS[1].slice(0,7),...SLOTS[0].slice(7),...SLOTS[1].slice(7)])if(!FOLK[l].none)for(const mood of moodsOf(l))if(!faces[l]?.[mood]){renderer.initTexture(facePic(l,mood));return}
   for(const l of ['boss','boss2'])for(const mood of ['firm','shout','grit','smile','joy','grin','roar','beam','sad','wow','pout'])if(!faces[l]?.[mood]){renderer.initTexture(facePic(l,mood));return}
 }

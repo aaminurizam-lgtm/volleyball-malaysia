@@ -3,6 +3,13 @@
    Lengths in the data are tenths of a metre; HK turns them into the measures of the game. */
 const HU={who:{},rows:0,top:{}}, NBONE=60, ROWS=48;
 const BN={};
+/* The same model with fewer triangles, for when it is small in the picture: [full, light, lightest] */
+let lodList=null;
+function lighter(name,g){
+  const e=LOD_MAP[name];if(!e||e[2]!==g.attributes.position.count)return[g,g,g];
+  if(!lodList){const b=atob(LOD_BYTES),u=new Uint8Array(b.length);for(let i=0;i<u.length;i++)u[i]=b.charCodeAt(i);lodList=new Uint16Array(u.buffer);LOD_BYTES=''}
+  return[g,...[0,1].map(i=>{const q=new THREE.BufferGeometry();for(const k in g.attributes)q.setAttribute(k,g.attributes[k]);q.setIndex(new THREE.BufferAttribute(lodList.slice(e[i][0],e[i][0]+e[i][1]),1));return q})];
+}
 function unpackBody(){
   const bin=atob(BODY_BYTES),n=bin.length,u=new Uint8Array(n);for(let i=0;i<n;i++)u[i]=bin.charCodeAt(i);BODY_BYTES='';
   const K={i2:Int16Array,u2:Uint16Array,u1:Uint8Array,f4:Float32Array,i1:Int8Array},D=HU.d={},M=BODY_MAP;
@@ -12,6 +19,7 @@ function unpackBody(){
     const T=HU.top[s]={src:D[s+'.src'],mix:D[s+'.mix'],par:D[s+'.par'],kind:D[s+'.kind'],rt:D[s+'.rt'],n:D[s+'.par'].length,ix:[0,1,2,3].map(i=>new THREE.BufferAttribute(D[s+'.i'+i],1))},R=T.rt.length;
     const pick=(a,w,C)=>{const o=new C(R*w);for(let i=0;i<R;i++)for(let j=0;j<w;j++)o[i*w+j]=a[T.rt[i]*w+j];return o};
     T.at={uv:new THREE.BufferAttribute(D[s+'.uv'],2),bi:new THREE.BufferAttribute(pick(D[s+'.bone'],4,Uint8Array),4),bw:new THREE.BufferAttribute(pick(D[s+'.bw'],4,Uint8Array),4,true),dat:new THREE.BufferAttribute(pick(D[s+'.dat'],4,Uint8Array),4,true)};
+    {const at0=new THREE.BufferGeometry();at0.setAttribute('position',new THREE.BufferAttribute(new Float32Array(R*3),3));for(const g of lighter('body-'+s,at0).slice(1))T.ix.push(g.index||T.ix[3])} // two lighter ones, for a player who is small in the picture
     // neighbours, for hanging the cloth
     const I=T.ix[0].array,near=T.near=Array.from({length:T.n},()=>[]),edge={};const add=(a,b)=>{if(!near[a].includes(b))near[a].push(b);if(!near[b].includes(a))near[b].push(a);const k=a<b?a*65536+b:b*65536+a;edge[k]=(edge[k]||0)+1};T.tri=new Uint16Array(I.length);for(let i=0;i<I.length;i++)T.tri[i]=T.rt[I[i]];
     for(let i=0;i<I.length;i+=3){const a=T.tri[i],b=T.tri[i+1],c=T.tri[i+2];if(T.kind[a]>=6&&T.kind[a]!==11&&T.par[a]<0&&T.par[b]<0&&T.par[c]<0){add(a,b);add(b,c);add(c,a)}}
@@ -155,7 +163,8 @@ function drawHuman(o,q,st,mode,hem){
     const C2=CURL[joined?'clasp':st['at'+E]?(st['at'+E]==='fold'?'wrap':st['at'+E]==='specs'?'pinch':'hold'):e<0&&o.ball?'set':st.fist?'fist':fist&&/fist|pump|flex|punch|roar|low|knee|run|runup/.test(mode)?'fist':mode==='set'?'set':mode==='block'||mode==='guard'?'spread':/^(wave|cheer|sky|hug|five|ear)$/.test(mode)&&!(mode==='wave'&&e<0)?'open':flatUp||/^(clap|clapup|point|sign)/.test(mode)?'flat':mode==='swing'||mode==='swing0'||mode==='load'?'open':'easy'],cu=st['cu'+E]||(st['cu'+E]=[...C2,0].slice(0,5));for(let i=0;i<5;i++)cu[i]+=((C2[i]||0)-cu[i])*Math.min(1,(o.dt||.016)*16);
 fingers(H,E,cu)}
   // the picture
-  const d=camera.position.distanceTo(H.head)*Math.tan(camera.fov*Math.PI/360)*(1+(typeof tier==='number'?tier:0)*.22),L=HU.force??(d<150?0:d<430?1:d<900?2:3),u=H.mat.uniforms;H.mesh.geometry=H.geo[L];H.cast.geometry=H.geo[Math.max(2,L)];H.mesh.visible=true;H.cast.visible=shine;H.lod=L;H.line.geometry=H.geo[L];H.line.visible=!cfg.light&&L<3&&tier<4;
+  const d=camera.position.distanceTo(H.head)*Math.tan(camera.fov*Math.PI/360),px=HU.px=HU.force!=null?999:90*renderer.domElement.height/d/(1+(typeof tier==='number'?tier:0)*.12),L=HU.force??(px>620?0:px>420?1:px>280?2:px>95?4:5), // px: how tall the player is in the picture
+    u=H.mat.uniforms;H.mesh.geometry=H.geo[L];H.cast.geometry=H.geo[px>420?4:5];H.mesh.visible=true;H.cast.visible=shine;H.lod=L;H.px=px;H.line.geometry=H.geo[L];H.line.visible=!cfg.light&&d*(1+tier*.22)<900&&tier<4;
   u.uHem.value.copy(hem);u.uWet.value=o.wet||0;setKit(H,o,k);return H;
 }
 const col3=h=>{const c=C(h);return new THREE.Vector3(c.r,c.g,c.b)};
@@ -176,7 +185,7 @@ function shirtPic(look,o){const k=FOLK[look],{trim,kit}=o,team=o.team||'',third=
     const word=(s,x,y,f,sx,max=300)=>{c.save();c.translate(x*w,Y(y));c.scale(sx,1);c.font=`700 ${f}px "Barlow Condensed","Arial Narrow",sans-serif`;c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';c.strokeStyle=dark;c.lineWidth=f*.05;c.strokeText(s,0,0,max);c.fillStyle=line;c.fillText(s,0,0,max);c.restore()};
     if(k.num){word(k.num,.75,.47,210,1.05);word((k.name||team).toLocaleUpperCase(team==='TÜRKIYE'?'tr':undefined),.75,.755,50,1,230);word(team,.75,.235,26,1.05,220);word(k.num,.25,.50,150,1.08);
       const home=TEAMS[o.badge]?.state?'my':o.badge;c.save();c.translate(U(.172),Y(.735));c.scale(.47,.47);c.fillStyle='rgba(0,0,0,.35)';c.fillRect(-2,-2,94,64);c.beginPath();c.rect(0,0,90,60);c.clip();flagArt[home](c);c.restore();if(SIGN[o.badge]||EMBLEM[o.badge])badge(c,o.badge,U(.322),Y(.675),EMBLEM[o.badge]?56:50);else word(TEAMS[o.badge]?.code||'',.322,.675,30,1)}});
-  shirtPics[look]={id,t};return t}
+  shirtPics[look]={id,t:freed(t)};return t}
 /* A tudung is worn with sleeves and leggings in the same dark colour */
 const VEIL={},underOf=o=>o.under||veilOf(o);function veilOf(o){if(o.veil)return o.veil;const id=o.kit+o.shorts;return VEIL[id]||(VEIL[id]=(()=>{const c=C(pale(o.shorts)?pale(o.kit)?'#2a2c38':o.kit:o.shorts);const q={};c.getHSL(q);return c.setHSL(q.h,Math.min(q.s,.55),clamp(q.l,.10,.24)).getStyle()})())}
 /* ---------- How skin, cloth and eyes take the light ---------- */

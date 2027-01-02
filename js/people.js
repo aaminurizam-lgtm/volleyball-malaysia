@@ -157,7 +157,9 @@ function drawEyes(c,k,mood,cy=122,live=false){ // live: the opening is left in p
 }
 const faces={},faceY=y=>(.72-Math.asin(clamp(y,-1,1)))/1.74*256,faceX=(z,y)=>128-clamp(Math.asin(clamp(z/.8/Math.sqrt(Math.max(.05,1-y*y)),-1,1)),-1.1,1.1)/1.96*256; // where a point of the head lands on the painting
 /* One sheet per expression. The material belongs to the player, and only its picture changes. */
-function facePic(look,mood){const all=faces[look]||(faces[look]={});return all[mood]||(all[mood]=paper(512,512,c=>{const k=FOLK[look],skin=C(k.skin),sh=skin.clone().multiply(C('#d98e86')),deep=skin.clone().multiply(C('#a85a56')),rgba=(q,a)=>`rgba(${[q.r,q.g,q.b].map(v=>Math.round(v*255)).join()},${a})`;c.scale(2,2);
+const freed=t=>{t.onUpdate=()=>{t.onUpdate=null;t.image.width=t.image.height=0}; return t}; // once the picture is in the graphics memory, the painting itself can go: there are about 150 of them
+const faceSize=look=>/^boss/.test(look)||SLOTS.some(s=>s.indexOf(look)>6)?256:touchy?384:512;
+function facePic(look,mood){const all=faces[look]||(faces[look]={}),Z=all[mood]?0:faceSize(look);return all[mood]||(all[mood]=freed(paper(Z,Z,c=>{const k=FOLK[look],skin=C(k.skin),sh=skin.clone().multiply(C('#d98e86')),deep=skin.clone().multiply(C('#a85a56')),rgba=(q,a)=>`rgba(${[q.r,q.g,q.b].map(v=>Math.round(v*255)).join()},${a})`;c.scale(Z/256,Z/256);
   // the shadow the hair throws on the forehead: the same locks, a little lower, with a soft edge
   const F=FRINGE[k.style],veil=k.style==='tudung',band=faceY(hairline(0)-(k.style==='buzz'?.07:.05)),deepBand=k.style==='buzz'?2:F?10:6;if(!veil)for(let i=0;i<4;i++){c.fillStyle=rgba(sh,F?.3:.2);const o=i*1.9;c.beginPath();c.moveTo(0,0);c.lineTo(256,0);c.lineTo(256,band+deepBand+14+o);c.bezierCurveTo(200,band+o+deepBand,56,band+o+deepBand,0,band+deepBand+14+o);c.fill();
     if(F)for(const [z0,z1,y] of F[0]){const w=F[1]*62,x0=faceX((z0+z1)*.42,.6),y1=Math.min(.95,(y-.085)/(y<.085?TALL:1.06)),x1=faceX(z1*.94,y1),yy=faceY(y1)+o;c.beginPath();c.moveTo(x0-w,0);c.quadraticCurveTo(lerp(x0,x1,.6)-w*.8,yy*.62,x1,yy);c.quadraticCurveTo(lerp(x0,x1,.6)+w*.8,yy*.62,x0+w,0);c.fill()}}
@@ -185,7 +187,7 @@ function facePic(look,mood){const all=faces[look]||(faces[look]={});return all[m
   else if(mood==='firm'||mood==='cool'){const d=mood==='firm'?3.6:1.4;Q(rgba(rose,.5),[-12,d,-4,-5,0,-3.4,4,-5,12,d,0,2,-12,d]);Q(rgba(rose,.34),[-10,1.5,0,11,10,1.5,0,2,-10,1.5]);Q('#43181c',[-14,d+.6,0,-2.6,14,d+.6],2.1);Q(rgba(deep,.55),[-6,12,0,10.4,6,12],1.5)}
   else if(mood==='grit'){c.fillStyle=rgba(rose,.8);c.beginPath();c.moveTo(106,lip-3);c.quadraticCurveTo(128,lip-10,150,lip-3);c.quadraticCurveTo(148,lip+10,128,lip+10);c.quadraticCurveTo(108,lip+10,106,lip-3);c.fill();c.fillStyle='#fdfaf5';c.beginPath();c.moveTo(109,lip-2);c.quadraticCurveTo(128,lip-7,147,lip-2);c.quadraticCurveTo(144,lip+7,128,lip+7);c.quadraticCurveTo(112,lip+7,109,lip-2);c.fill();c.strokeStyle='#3a1219';c.lineWidth=2.2;c.stroke();c.lineWidth=1.3;c.beginPath();c.moveTo(110,lip+1);c.quadraticCurveTo(128,lip+1,146,lip+1);c.stroke();c.globalAlpha=.4;c.beginPath();for(const x of [116,122,128,134,140]){c.moveTo(x,lip-4);c.lineTo(x,lip+6)}c.stroke();c.globalAlpha=1}
   else{const m=mood==='sad'?-5:mood==='smile'?7:3;c.fillStyle=rgba(rose,.55);c.beginPath();c.moveTo(109,lip-m*.5);c.quadraticCurveTo(121,lip-5,128,lip-3.5);c.quadraticCurveTo(135,lip-5,147,lip-m*.5);c.quadraticCurveTo(128,lip+m,109,lip-m*.5);c.fill();c.fillStyle=rgba(rose,.38);c.beginPath();c.moveTo(112,lip);c.quadraticCurveTo(128,lip+13,144,lip);c.quadraticCurveTo(128,lip+m,112,lip);c.fill();
-    c.strokeStyle='#6a2a2c';c.lineWidth=2.8;c.beginPath();c.moveTo(108,lip-m*.7);c.quadraticCurveTo(128,lip+m,148,lip-m*.9);c.stroke();c.strokeStyle=rgba(sh,.9);c.lineWidth=2.6;c.beginPath();c.moveTo(119,lip+13);c.quadraticCurveTo(128,lip+15,137,lip+13);c.stroke()}}))}
+    c.strokeStyle='#6a2a2c';c.lineWidth=2.8;c.beginPath();c.moveTo(108,lip-m*.7);c.quadraticCurveTo(128,lip+m,148,lip-m*.9);c.stroke();c.strokeStyle=rgba(sh,.9);c.lineWidth=2.6;c.beginPath();c.moveTo(119,lip+13);c.quadraticCurveTo(128,lip+15,137,lip+13);c.stroke()}})))}
 const faceMats={};
 function faceMat(look){if(faceMats[look])return faceMats[look];
   const k=FOLK[look],E=k.eye||[1,1,0,1],q=irisOf(k),w={uGaze:{value:new THREE.Vector2()},uIris:{value:new THREE.Vector3(q.r,q.g,q.b)},uEyeA:{value:new THREE.Vector4(EYES.w*E[0],EYES.h*E[1],E[2],faceY(-.085))},uEyeB:{value:new THREE.Vector2(EYES.iris*E[3],EYES.tall*E[3])}};
@@ -230,10 +232,10 @@ const shoePaint=()=>paper(1024,1024,c=>{
   for(let i=0;i<6;i++){const x=.44+i*.105,y0=H(.72),y1=S-y0,w=15;for(const [o,col] of [[4,grey(.35)],[0,grey(1)]]){c.strokeStyle=col;c.lineWidth=w+o*2;c.lineCap='round';for(const e of i<5?[0,1]:[0]){c.beginPath();c.moveTo(U(x),e?y1:y0);c.lineTo(U(x+(i<5?.06:0)),e?y0:y1);c.stroke()}}c.fillStyle=grey(.25);for(const y of [y0,y1]){c.beginPath();c.arc(U(x),y,5,0,7);c.fill()}} // laces
   const y=v=>S+1024*.02+(v)*1024*.23;c.fillStyle=`rgb(0,0,255)`;c.fillRect(0,S,1024,y(.34)-S);c.fillStyle=grey(.97);c.fillRect(0,y(.34),1024,1024);c.fillStyle=dye(.95);c.fillRect(0,y(.66),1024,15);c.fillStyle=grey(.75);c.fillRect(0,y(.34),1024,5);
 },{flipY:false,anisotropy:2});
-const faceOn={};
+const faceOn={};let faceSheets;const sizeStep=px=>px>420?0:px>95?1:2;
 function buildPeople(){
   const N=34,make=(name,g,n,line,look=CLOTH,mode='',mat={},cast=false)=>{const m=new THREE.InstancedMesh(g,cel(mat,{...look,mode}),n*N),extra=q=>{const o=new THREE.InstancedMesh(g,q,n*N);o.instanceMatrix=m.instanceMatrix;return o};m.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(n*N*3),3);m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.layers.enable(1);
-    const b=batch[name]={m,o:line?extra(ink(line,undefined,mode)):null,c:cast?extra(cast2(mode)):null,i:0,skin:look.kind===1};if(b.c)b.c.layers.set(2);b.m.layers.enable(4);b.o?.layers.enable(4);for(const q of [b.m,b.o,b.c])if(q){q.frustumCulled=false;scene.add(q)}}; // the thing itself, its outline, and what the lamps see of it
+    const b=batch[name]={g:lighter(name.replace('rshoe','shoe'),g),px:0,m,o:line?extra(ink(line,undefined,mode)):null,c:cast?extra(cast2(mode)):null,i:0,skin:look.kind===1};if(b.c)b.c.layers.set(2);b.m.layers.enable(4);b.o?.layers.enable(4);for(const q of [b.m,b.o,b.c])if(q){q.frustumCulled=false;scene.add(q)}}; // the thing itself, its outline, and what the lamps see of it
   const shoe=shoeGeo(),paint=shoePaint();make('shoe',shoe,2,0,{kind:0,shoe:true},'',{map:paint},true);make('rshoe',shoe,2,0,{kind:0,shoe:'dyed'},'',{map:paint},true);
   make('head',bend(new THREE.SphereGeometry(1,40,36),v=>{const a=Math.atan2(v.z,v.x),n=a-.58*Math.sin(a),r=Math.hypot(v.x,v.z);headShape(v.set(r*Math.cos(n),v.y,r*Math.sin(n)))},.7),1,.35,HEAD,'',{},true);
   for(const s of new Set([...Object.keys(STYLE_NAMES),...Object.values(FOLK).map(f=>f.style)]))s==='tudung'?[0,1,2,3].forEach(w=>veilGeo(w).forEach((g,i)=>{if(i<2||!w)make(['hair-tudung'+w,'wrap'+w,'inner'][i],g,1,i===2?0:.3,{kind:2,ground:0},i===1?'drape':'',{side:THREE.DoubleSide},i<2)})):make('hair-'+s,hairGeo(s),1,.3,HAIR,'sway',{},true);
@@ -241,14 +243,17 @@ function buildPeople(){
   const frame=()=>bend(new THREE.TorusGeometry(.245,.026,6,40),v=>{const a=Math.atan2(v.y,v.x),x=Math.cos(a),y=Math.sin(a),sq=q=>Math.sign(q)*Math.pow(Math.abs(q),.34);v.x+=sq(x)*.262-x*.245;v.y+=sq(y)*.172-y*.245}); // a rounded box
   make('glasses',merge([...[-1,1].map(e=>[frame(),at(1,-.1,e*.31,1,1,1,0,Math.PI/2+e*.26,0)]),[new THREE.CylinderGeometry(.026,.026,.12,6),at(1.06,-.07,0,1,1,1,Math.PI/2,0,0)],...[-1,1].map(e=>[new THREE.CylinderGeometry(.022,.022,.8,6),at(.55,-.05,e*.72,1,1,1,0,e*.42,Math.PI/2)])]),1,0);
   make('ear',merge([[new THREE.SphereGeometry(1,12,8),at(0,0,0,.082,.145,.02)],[new THREE.TorusGeometry(.1,.02,7,22,4.6),at(-.012,.03,.012,.88,1.3,1.1,0,0,-.75)],[new THREE.TorusGeometry(.058,.014,6,14,3.6),at(-.012,.0,.016,.8,1.35,1,0,0,-.95)],[new THREE.SphereGeometry(1,8,6),at(.06,-.015,.01,.022,.034,.026)],[new THREE.SphereGeometry(1,10,8),at(.02,-.135,.004,.046,.055,.024)]]),2,0,SKIN);
-  unpackBody();const sheet=patch((u,v)=>{const a=lerp(.98,-.98,u),b=lerp(-1.02,.72,v);return headShape(V(Math.cos(a)*Math.cos(b),Math.sin(b),Math.sin(a)*Math.cos(b))).multiplyScalar(1.014)},36,42),none=new THREE.MeshBasicMaterial();
+  unpackBody();const sheet=patch((u,v)=>{const a=lerp(.98,-.98,u),b=lerp(-1.02,.72,v);return headShape(V(Math.cos(a)*Math.cos(b),Math.sin(b),Math.sin(a)*Math.cos(b))).multiplyScalar(1.014)},36,42),none=new THREE.MeshBasicMaterial();faceSheets=lighter('sheet',sheet);
   for(const k in FOLK){const f=faceOn[k]=new THREE.Mesh(sheet,none);f.layers.enable(1);f.layers.enable(4);f.matrixAutoUpdate=false;f.frustumCulled=false;f.visible=false;f.renderOrder=1;scene.add(f)}
   const sh=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:blurry('rgba(50,10,0,.5)'),transparent:true,depthWrite:false}),N);sh.frustumCulled=false;scene.add(sh);batch.shade={m:sh,i:0};
 }
 const earDrawn={'-1':at(-.05,-.1,-.79,1.5,1.4,1.5,0,-.42,0),1:at(-.05,-.1,.79,1.5,1.4,1.5,0,.42,0)};
 const _m2=new THREE.Matrix4(),_m=new THREE.Matrix4(),_q=new THREE.Quaternion(),_a=V(),_b=V(),_d=V(),_s=V(),UP=V(0,1,0),colours={};
 const hue=h=>colours[h]||(colours[h]=C(h));
-function put(name,mat,col){const b=batch[name];b.m.setMatrixAt(b.i,mat);if(col)b.m.setColorAt(b.i,hue(col));b.i++}
+function put(name,mat,col){const b=batch[name];b.m.setMatrixAt(b.i,mat);if(col)b.m.setColorAt(b.i,hue(col));b.i++;if(HU.px>b.px)b.px=HU.px}
+
+/* The reflection in the floor is blurred: the lightest models do */
+function mirrorModels(on){for(const k in HU.who){const H=HU.who[k];if(H.mesh.visible)H.mesh.geometry=on?H.geo[H.px>420?4:5]:H.geo[H.lod]}for(const k in batch){const b=batch[k];if(b.g&&b.i)b.m.geometry=on?b.g[b.px>420?1:2]:b.g[sizeStep(b.px)]}for(const k in faceOn){const f=faceOn[k];if(f.visible)f.geometry=faceSheets[on?2:f.userData.step]}}
 
 /* ---------- Drawing one person (how they move is in motion.js) ---------- */
 const motion=new Map();
@@ -260,5 +265,5 @@ function drawPerson(o){
   for(const [an,fw,uu] of [H.ankleL,H.ankleR]){const own=k.gear?.shoe||o.shoes,a2=an.clone().addScaledVector(uu,-(H.floor*H.K-1.2)).addScaledVector(fw,1.5),f2=fw.clone(),u2=uu.clone(),r2=f2.clone().cross(u2);_m.makeBasis(f2.multiplyScalar(H.K*.9),u2.multiplyScalar(H.K*.68),r2.multiplyScalar(H.K*.58)).setPosition(a2.x,a2.y-3,a2.z);if(own&&!pale(own))put('rshoe',_m,own);else put('shoe',_m,k.gear?.shoe||'#2a2d38')}
   const s=1/(1+o.y*.012);_m.identity();put('shade',_m.makeScale(66*s+14,1,54*s+12).setPosition(o.x,.9,o.z));
 }
-function beginPeople(){beginHumans();for(const k in batch)batch[k].i=0;for(const k in faceOn)faceOn[k].visible=false}
-function endPeople(){endHumans();for(const k in batch){const b=batch[k];b.m.count=b.i;b.m.instanceMatrix.needsUpdate=true;if(b.m.instanceColor)b.m.instanceColor.needsUpdate=true;if(b.o)b.o.count=b.i;if(b.c)b.c.count=b.i}}
+function beginPeople(){beginHumans();for(const k in batch)batch[k].i=batch[k].px=0;for(const k in faceOn)faceOn[k].visible=false}
+function endPeople(){endHumans();for(const k in batch){const b=batch[k];b.m.count=b.i;if(b.g&&b.i){const g=b.g[sizeStep(b.px)];b.m.geometry=g;if(b.o)b.o.geometry=g;if(b.c)b.c.geometry=b.g[b.px>420?1:2]}b.m.instanceMatrix.needsUpdate=true;if(b.m.instanceColor)b.m.instanceColor.needsUpdate=true;if(b.o)b.o.count=b.i;if(b.c)b.c.count=b.i}}
